@@ -3,7 +3,7 @@ import { renderShareImageToCanvas, downloadCanvasAsPng } from './utils/exportIma
 import { useCollection } from './hooks/useCollection';
 import { useVersionCheck } from './hooks/useVersionCheck';
 import { useFolders } from './hooks/useFolders';
-import { getCharactersBySeries, ALL_CHARACTERS, SERIES_LIST, isCharacterless, countRealCharacters, OTHER_SERIES_CHARACTERS, getCharacterGroupByName, matchCharacterGroup } from './data/characters';
+import { getCharactersBySeries, ALL_CHARACTERS, SERIES_LIST, isCharacterless, countRealCharacters, OTHER_SERIES_CHARACTERS } from './data/characters';
 import { splitTypes, TYPES } from './data/items';
 import Header from './components/Header';
 import StatsBar from './components/StatsBar';
@@ -82,17 +82,14 @@ function App() {
   }, []);
 
   useEffect(() => {
-    // 系列筛选可能是"组合"（如 WM）→ 角色下拉候选为该组合成员；否则为该系列角色
-    const activeGroup = getCharacterGroupByName(filterSeries);
-    const availableChars = activeGroup
-      ? activeGroup.characters
-      : getCharactersBySeries(filterSeries);
-    // 角色=其他是虚拟选项，始终合法；其余必须是所选系列/组合下真实存在的角色
+    // 系列 → 角色候选联动
+    const availableChars = getCharactersBySeries(filterSeries);
+    // 角色=其他是虚拟选项，始终合法；其余必须是所选系列下真实存在的角色
     if (filterChar !== '全部' && filterChar !== '其他' && !availableChars.includes(filterChar)) {
       setFilterChar('全部');
     }
-    // 旧 URL 带入非法系列值时自动回退为"全部"（组合名如 WM 属于合法值）
-    if (!SERIES_LIST.includes(filterSeries) && !activeGroup) {
+    // 旧 URL 带入非法系列值时自动回退为"全部"
+    if (!SERIES_LIST.includes(filterSeries)) {
       setFilterSeries('全部');
     }
     // 单向联动：角色下拉选「其他」时，角色数自动同步为「其他(不含角色)」
@@ -129,13 +126,10 @@ function App() {
     const parsedKw = searchKeyword ? extractSearchParts(searchKeyword) : null;
 
     return items.filter(item => {
-      // 系列/组合筛选：选"全部"不过滤；选组合（如 WM）按角色成员匹配；
-      // 否则按商品归属的系列匹配
-      const activeGroup = getCharacterGroupByName(filterSeries);
+      // 系列筛选：选「全部」不过滤；否则按商品归属的 series 字段匹配
       const matchSeries = filterSeries === '全部'
-        || (activeGroup
-          ? matchCharacterGroup(item.character, activeGroup.characters)
-          : item.series.includes(filterSeries));
+        ? true
+        : item.series.includes(filterSeries);
       // 角色筛选：选「其他」= 商品不含任何真实角色（全是系列名/其他/空）
       const matchChar = filterChar === '全部'
         ? true

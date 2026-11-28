@@ -4,8 +4,6 @@ import {
   SERIES_LIST,
   SERIES_LABELS,
   getCharactersBySeries,
-  CHARACTER_GROUPS,
-  getCharacterGroupByName,
 } from '../data/characters';
 import { getCharacterImage, isPreCroppedAvatar } from '../data/characterImages';
 
@@ -45,10 +43,9 @@ const selectClass = `
 
 const wrapperClass = "relative";
 
-// 系列下拉：普通系列平铺，「组合」默认收起，点一下才展开组合列表
+// 系列下拉：平铺所有系列
 const SeriesSelect = ({ value, onChange }) => {
   const [open, setOpen] = useState(false);
-  const [groupOpen, setGroupOpen] = useState(() => !!getCharacterGroupByName(value));
   const ref = useRef(null);
 
   useEffect(() => {
@@ -67,8 +64,7 @@ const SeriesSelect = ({ value, onChange }) => {
     };
   }, [open]);
 
-  const activeGroup = getCharacterGroupByName(value);
-  const label = activeGroup ? `${activeGroup.name} 组合` : (SERIES_LABELS[value] || value);
+  const label = SERIES_LABELS[value] || value;
 
   const pick = (v) => {
     onChange(v);
@@ -105,32 +101,6 @@ const SeriesSelect = ({ value, onChange }) => {
               }`}
             >
               {SERIES_LABELS[opt] || opt}
-            </button>
-          ))}
-
-          <button
-            type="button"
-            onClick={() => setGroupOpen(v => !v)}
-            className="w-full flex items-center justify-between px-4 py-2 mt-1 border-t border-accent/10 text-sm text-text-primary hover:bg-accent/5 transition-colors"
-          >
-            <span className="font-medium">组合</span>
-            <span className={`inline-block text-accent text-xs transition-transform duration-200 ${groupOpen ? 'rotate-90' : ''}`}>
-              ▸
-            </span>
-          </button>
-
-          {groupOpen && CHARACTER_GROUPS.map(g => (
-            <button
-              key={g.name}
-              type="button"
-              onClick={() => pick(g.name)}
-              className={`w-full text-left pl-7 pr-4 py-2 text-sm transition-colors ${
-                g.name === value
-                  ? 'bg-accent/10 text-accent font-medium'
-                  : 'text-text-secondary hover:bg-accent/5 hover:text-text-primary'
-              }`}
-            >
-              {g.name}组合
             </button>
           ))}
         </div>
@@ -244,9 +214,8 @@ const FilterBar = ({
     if (!nowExplicit && filterShape !== '全部') onShapeChange('全部');
     onTypeChange(v);
   };
-  // 系列筛选若选中了"组合"（如 WM），角色下拉候选即该组合成员；否则为该系列角色
-  const activeGroup = getCharacterGroupByName(filterSeries);
-  const availableCharacters = ['全部', ...(activeGroup ? activeGroup.characters : getCharactersBySeries(filterSeries))];
+  // 系列筛选仅用 SERIES_LIST，不再有组合概念
+  const availableCharacters = ['全部', ...getCharactersBySeries(filterSeries)];
   if (!availableCharacters.includes('其他')) {
     availableCharacters.push('其他');
   }
