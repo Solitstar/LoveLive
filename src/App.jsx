@@ -179,26 +179,22 @@ function App() {
         }
       }
 
-      // 形状筛选：仅对徽章类商品生效（type 含「徽章」或「吧唧」）。
-      // 推断优先级：商品名/副标题形状关键词 > size 字段 > 未知。
-      // 规则同上，但当种类筛选不包含徽章时（用户没选徽章/吧唧），
-      // 形状下拉会被隐藏，此时 filterShape 自动视作「全部」，不过滤任何商品。
-      const isBadgeType = splitTypes(item.type).some(t => t.includes('徽章') || t.includes('吧唧'));
-      // 种类筛选是否包含徽章（决定形状下拉要不要显示，以及当前形状筛选是否生效）
-      const typeIncludesBadge = filterType === '全部' || splitTypes(filterType).some(t => t.includes('徽章') || t.includes('吧唧'));
+      // 形状筛选：仅对徽章类商品生效。
+      // 推断优先级：商品名/副标题形状关键词 > size 字段（Φ 开头 = 圆形）> 默认归为圆形。
+      // 当种类筛选未显式选徽章时（filterType === '全部' 或选了其他类型），
+      // 形状下拉被隐藏，此时形状筛选视为「全部」，不过滤。
+      const typeExplicitlyBadge = filterType !== '全部' && (filterType.includes('徽章') || filterType.includes('吧唧'));
       const itemShape = (() => {
-        if (!isBadgeType) return 'na';
         const text = String(item.name + ' ' + (item.subtitle || ''));
         if (/心形徽章|心形吧唧/.test(text)) return 'heart';
         if (/方形徽章|方形吧唧/.test(text)) return 'square';
         if (/椭圆徽章|椭圆吧唧/.test(text)) return 'oval';
         if (/矩形徽章|矩形吧唧/.test(text)) return 'rect';
         if (/异形徽章|异形吧唧/.test(text)) return 'irregular';
-        if (!item.size) return 'unknown';
-        return String(item.size).trim().startsWith('Φ') ? 'round' : 'irregular';
+        if (item.size && String(item.size).trim().startsWith('Φ')) return 'round';
+        return 'round'; // 兜底：没关键词也没 size 时归为圆形（绝大多数徽章是圆的）
       })();
-      // 只有种类包含徽章时，形状筛选才生效；否则等价于「全部」
-      const matchShape = !typeIncludesBadge || filterShape === '全部'
+      const matchShape = !typeExplicitlyBadge || filterShape === '全部'
         ? true
         : itemShape === filterShape;
 

@@ -234,16 +234,14 @@ const FilterBar = ({
     { value: 'oval', label: '椭圆徽章' },
     { value: 'rect', label: '矩形徽章' },
     { value: 'irregular', label: '异形徽章' },
-    { value: 'unknown', label: '未知徽章' },
-    { value: 'na', label: '非徽章' },
   ];
-  // 判断种类筛选是否包含徽章（决定形状下拉显隐）
-  const typeIncludesBadge = filterType === '全部' || filterType.includes('徽章') || filterType.includes('吧唧');
+  // 仅当种类筛选**显式**选了徽章时才显示形状下拉（选「全部」或其他种类都不显示）
+  const typeExplicitlyBadge = filterType !== '全部' && (filterType.includes('徽章') || filterType.includes('吧唧'));
 
   // 切走徽章时自动把形状重置为「全部」，避免残留条件
   const handleTypeChange = (v) => {
-    const nowBadge = v === '全部' || v.includes('徽章') || v.includes('吧唧');
-    if (!nowBadge && filterShape !== '全部') onShapeChange('全部');
+    const nowExplicit = v !== '全部' && (v.includes('徽章') || v.includes('吧唧'));
+    if (!nowExplicit && filterShape !== '全部') onShapeChange('全部');
     onTypeChange(v);
   };
   // 系列筛选若选中了"组合"（如 WM），角色下拉候选即该组合成员；否则为该系列角色
@@ -276,11 +274,11 @@ const FilterBar = ({
   return (
     <div className="bg-card-bg rounded-2xl shadow-card p-4 sm:p-6 mb-6">
       <div className="flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch lg:items-center">
-        <div className={`grid gap-3 sm:gap-4 flex-1 ${typeIncludesBadge ? 'grid-cols-2 lg:grid-cols-5' : 'grid-cols-2 lg:grid-cols-4'}`}>
+        <div className={`grid gap-3 sm:gap-4 flex-1 ${typeExplicitlyBadge ? 'grid-cols-2 lg:grid-cols-5' : 'grid-cols-2 lg:grid-cols-4'}`}>
           <SeriesSelect value={filterSeries} onChange={onSeriesChange} />
           <CharacterSelect value={filterChar} options={availableCharacters} onChange={onCharChange} />
           {renderSelect('种类', filterType, handleTypeChange, TYPES)}
-          {typeIncludesBadge && renderSelect('形状', filterShape, onShapeChange, SHAPE_OPTIONS)}
+          {typeExplicitlyBadge && renderSelect('形状', filterShape, onShapeChange, SHAPE_OPTIONS)}
           {renderSelect('角色数', filterCharCount, onCharCountChange, CHAR_COUNT_OPTIONS)}
         </div>
 

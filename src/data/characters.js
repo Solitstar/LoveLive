@@ -88,10 +88,6 @@ const CHARACTER_DATABASE = [
   { name: '调布乃理子', series: '人生不易部', romaji: 'Chofu Noriko', pinyin: 'tiaobunailizi' },
 
   // 其他（非偶像角色：家人等）
-  { name: '高坂雪穗', series: '其他', romaji: 'Kousaka Yukiho', pinyin: 'gaobanxuesui' },
-  { name: '矢泽心', series: '其他', romaji: 'Yazawa Kokoro', pinyin: 'shizexin' },
-  { name: '高海志满', series: '其他', romaji: 'Takami Shima', pinyin: 'gaohaizhiman' },
-  { name: '渡边月', series: '其他', romaji: 'Watanabe Tsuki', pinyin: 'dubianyue' },
 ];
 
 // 「其他」系列角色（非偶像角色）：不计入"单人/多人"的角色人数统计
