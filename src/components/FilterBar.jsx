@@ -229,6 +229,10 @@ const FilterBar = ({
   const SHAPE_OPTIONS = [
     { value: '全部', label: '全部' },
     { value: 'round', label: '圆形徽章' },
+    { value: 'heart', label: '心形徽章' },
+    { value: 'square', label: '方形徽章' },
+    { value: 'oval', label: '椭圆徽章' },
+    { value: 'rect', label: '矩形徽章' },
     { value: 'irregular', label: '异形徽章' },
     { value: 'unknown', label: '未知徽章' },
     { value: 'na', label: '非徽章' },
