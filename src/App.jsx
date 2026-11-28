@@ -63,6 +63,7 @@ function App() {
   const [filterType, setFilterType] = useState(() => getInitialFilter('type', '全部'));
   const [filterStatus, setFilterStatus] = useState(() => getInitialFilter('status', '全部'));
   const [filterCharCount, setFilterCharCount] = useState(() => getInitialFilter('charcount', '全部'));
+  const [filterShape, setFilterShape] = useState(() => getInitialFilter('shape', '全部'));
   // 商品系列（从商品名自动识别，详情页点击系列跳转筛选）
   const [filterProductSeries, setFilterProductSeries] = useState(() => getInitialFilter('productseries', ''));
   const [searchInput, setSearchInput] = useState(() => getInitialFilter('search', ''));
@@ -178,16 +179,24 @@ function App() {
         }
       }
 
-      return matchSeries && matchChar && matchType && matchProductSeries && matchStatus && matchCharCount && matchSearch && matchFolder;
+      // 形状筛选：按 size 字段推断，Φ 开头为圆形，否则异形；无 size 则归入"未知"
+      const itemShape = !item.size ? 'unknown' : (String(item.size).trim().startsWith('Φ') ? 'round' : 'irregular');
+      const matchShape = filterShape === '全部'
+        ? true
+        : filterShape === '未知'
+          ? itemShape === 'unknown'
+          : itemShape === filterShape;
+
+      return matchSeries && matchChar && matchType && matchProductSeries && matchStatus && matchCharCount && matchShape && matchSearch && matchFolder;
     });
-  }, [items, searchIndex, filterSeries, filterChar, filterType, filterProductSeries, filterStatus, filterCharCount, searchKeyword, activeTab, activeFolder, getItemFolderId]);
+  }, [items, searchIndex, filterSeries, filterChar, filterType, filterProductSeries, filterStatus, filterCharCount, filterShape, searchKeyword, activeTab, activeFolder, getItemFolderId]);
 
   // 增量渲染：先渲染前 100 张卡片，滚动到底部自动加载更多，避免一次性渲染数千个 DOM
   const PAGE_SIZE = 100;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [filterSeries, filterChar, filterType, filterStatus, filterCharCount, searchKeyword, activeTab, activeFolder]);
+  }, [filterSeries, filterChar, filterType, filterStatus, filterCharCount, filterShape, searchKeyword, activeTab, activeFolder]);
   const visibleItems = useMemo(() => filteredItems.slice(0, visibleCount), [filteredItems, visibleCount]);
   const hasMore = visibleCount < filteredItems.length;
   const handleLoadMore = useCallback(() => {
@@ -200,18 +209,20 @@ function App() {
     if (filterChar !== '全部') params.set('character', filterChar);
     if (filterType !== '全部') params.set('type', filterType);
     if (filterCharCount !== '全部') params.set('charcount', filterCharCount);
+    if (filterShape !== '全部') params.set('shape', filterShape);
     if (filterProductSeries) params.set('productseries', filterProductSeries);
     if (searchKeyword) params.set('search', searchKeyword);
     const query = params.toString();
     const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
     window.history.replaceState({}, '', newUrl);
-  }, [filterSeries, filterChar, filterType, filterCharCount, filterProductSeries, searchKeyword]);
+  }, [filterSeries, filterChar, filterType, filterCharCount, filterShape, filterProductSeries, searchKeyword]);
 
   const handleReset = () => {
     setFilterSeries('全部');
     setFilterChar('全部');
     setFilterType('全部');
     setFilterCharCount('全部');
+    setFilterShape('全部');
     setFilterProductSeries('');
     setSearchInput('');
   };
@@ -470,10 +481,12 @@ function App() {
               filterChar={filterChar}
               filterType={filterType}
               filterCharCount={filterCharCount}
+              filterShape={filterShape}
               onSeriesChange={setFilterSeries}
               onCharChange={setFilterChar}
               onTypeChange={setFilterType}
               onCharCountChange={setFilterCharCount}
+              onShapeChange={setFilterShape}
               onReset={handleReset}
             />
 

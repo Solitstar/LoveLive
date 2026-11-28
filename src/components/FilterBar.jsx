@@ -212,13 +212,26 @@ const FilterBar = ({
   filterChar,
   filterType,
   filterCharCount,
+  filterShape,
   onSeriesChange,
   onCharChange,
   onTypeChange,
   onCharCountChange,
+  onShapeChange,
   onReset,
 }) => {
-  const CHAR_COUNT_OPTIONS = ['全部', '单人', '多人', '其他(不含角色)'];
+  const CHAR_COUNT_OPTIONS = [
+    { value: '全部', label: '全部' },
+    { value: '单人', label: '单人' },
+    { value: '多人', label: '多人' },
+    { value: '其他(不含角色)', label: '其他(不含角色)' },
+  ];
+  const SHAPE_OPTIONS = [
+    { value: '全部', label: '全部' },
+    { value: 'round', label: '圆形' },
+    { value: 'irregular', label: '异形' },
+    { value: 'unknown', label: '未知' },
+  ];
   // 系列筛选若选中了"组合"（如 WM），角色下拉候选即该组合成员；否则为该系列角色
   const activeGroup = getCharacterGroupByName(filterSeries);
   const availableCharacters = ['全部', ...(activeGroup ? activeGroup.characters : getCharactersBySeries(filterSeries))];
@@ -236,9 +249,11 @@ const FilterBar = ({
         onChange={(e) => onChange(e.target.value)}
         className={selectClass + " w-full " + widthClass}
       >
-        {options.map(opt => (
-          <option key={opt} value={opt}>{opt}</option>
-        ))}
+        {options.map(opt => {
+          const val = typeof opt === 'string' ? opt : opt.value;
+          const lbl = typeof opt === 'string' ? opt : opt.label;
+          return <option key={val} value={val}>{lbl}</option>;
+        })}
       </select>
       <span className={chevronClass}>▾</span>
     </div>
@@ -247,10 +262,11 @@ const FilterBar = ({
   return (
     <div className="bg-card-bg rounded-2xl shadow-card p-4 sm:p-6 mb-6">
       <div className="flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch lg:items-center">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 flex-1">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 flex-1">
           <SeriesSelect value={filterSeries} onChange={onSeriesChange} />
           <CharacterSelect value={filterChar} options={availableCharacters} onChange={onCharChange} />
           {renderSelect('种类', filterType, onTypeChange, TYPES)}
+          {renderSelect('形状', filterShape, onShapeChange, SHAPE_OPTIONS)}
           {renderSelect('角色数', filterCharCount, onCharCountChange, CHAR_COUNT_OPTIONS)}
         </div>
 
