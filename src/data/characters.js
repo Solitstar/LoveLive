@@ -95,37 +95,6 @@ export const OTHER_SERIES_CHARACTERS = new Set(
   CHARACTER_DATABASE.filter(c => c.series === '其他').map(c => c.name)
 );
 
-// 角色组合筛选（小队/组合）。点击组合后，只显示"角色恰好由这些成员组成"的商品
-// （成员顺序无关，允许混写"其他"/系列名占位）。
-// 注意：不要把整代主角团（如 μ's 全员）加成组合 —— 组合名与系列名相同时会拦截系列筛选。
-// 新增组合只需在此数组追加一项。
-export const CHARACTER_GROUPS = [
-  { name: 'Printemps', characters: ['高坂穗乃果', '南小鸟', '小泉花阳'] },
-  { name: 'BiBi', characters: ['绚濑绘里', '西木野真姬', '矢泽妮可'] },
-  { name: 'lily white', characters: ['园田海未', '星空凛', '东条希'] },
-  { name: 'CYaRon!', characters: ['高海千歌', '渡边曜', '黑泽露比'] },
-  { name: 'AZALEA', characters: ['松浦果南', '黑泽黛雅', '国木田花丸'] },
-  { name: 'Guilty Kiss', characters: ['樱内梨子', '津岛善子', '小原鞠莉'] },
-  { name: 'DiverDiva', characters: ['朝香果林', '宫下爱'] },
-  { name: 'QU4RTZ', characters: ['上原步梦', '中须霞', '近江彼方', '艾玛·维尔德'] },
-];
-
-export const getCharacterGroupByName = (name) =>
-  CHARACTER_GROUPS.find(g => g.name === name) || null;
-
-// 判断商品的 character 是否恰好等于某组合的成员集合
-export const matchCharacterGroup = (characterField, groupCharacters) => {
-  const set = new Set(
-    String(characterField || '')
-      .split(/[,，。、]/)
-      .map(s => stripBrackets(s.trim()))
-      .filter(Boolean)
-      .filter(n => n !== '其他' && !VALID_SERIES.has(n))
-  );
-  if (set.size !== groupCharacters.length) return false;
-  return [...set].every(n => groupCharacters.includes(n));
-};
-
 // 剥离字符串中的括号及其内容（如 "初版(初版)" → "初版"）。
 // 注：分开处理半角/全角括号，避免正则字符类混用——rolldown 解析器对字符类中的中文括号识别有 bug。
 const stripBrackets = (s) => String(s || '').replace(/\([^)]*\)/g, '').replace(/（[^）]*）/g, '').trim();
