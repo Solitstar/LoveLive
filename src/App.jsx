@@ -179,13 +179,16 @@ function App() {
         }
       }
 
-      // 形状筛选：按 size 字段推断，Φ 开头为圆形，否则异形；无 size 则归入"未知"
-      const itemShape = !item.size ? 'unknown' : (String(item.size).trim().startsWith('Φ') ? 'round' : 'irregular');
+      // 形状筛选：仅对徽章类商品生效（type 含「徽章」或「吧唧」），
+      // 按 size 字段推断：Φ 开头为圆形，否则异形；无 size 则归入「未知」。
+      // 非徽章商品全部归入「不适用」，选「圆形/异形/未知」时会被排除。
+      const isBadgeType = splitTypes(item.type).some(t => t.includes('徽章') || t.includes('吧唧'));
+      const itemShape = !isBadgeType
+        ? 'na'
+        : (!item.size ? 'unknown' : (String(item.size).trim().startsWith('Φ') ? 'round' : 'irregular'));
       const matchShape = filterShape === '全部'
         ? true
-        : filterShape === '未知'
-          ? itemShape === 'unknown'
-          : itemShape === filterShape;
+        : itemShape === filterShape;
 
       return matchSeries && matchChar && matchType && matchProductSeries && matchStatus && matchCharCount && matchShape && matchSearch && matchFolder;
     });

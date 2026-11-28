@@ -228,9 +228,10 @@ const FilterBar = ({
   ];
   const SHAPE_OPTIONS = [
     { value: '全部', label: '全部' },
-    { value: 'round', label: '圆形' },
-    { value: 'irregular', label: '异形' },
-    { value: 'unknown', label: '未知' },
+    { value: 'round', label: '圆形徽章' },
+    { value: 'irregular', label: '异形徽章' },
+    { value: 'unknown', label: '未知徽章' },
+    { value: 'na', label: '非徽章' },
   ];
   // 系列筛选若选中了"组合"（如 WM），角色下拉候选即该组合成员；否则为该系列角色
   const activeGroup = getCharacterGroupByName(filterSeries);
