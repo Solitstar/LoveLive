@@ -181,24 +181,24 @@ function App() {
 
       // 形状筛选：仅对徽章类商品生效（type 含「徽章」或「吧唧」）。
       // 推断优先级：商品名/副标题形状关键词 > size 字段 > 未知。
-      //   形状关键词：心形/方形/椭圆/矩形/异形 等（后缀+徽章）
-      //   size 兜底：Φ 开头 → 圆形，非 Φ → 异形
-      // 非徽章商品全部归入「na」（不适用），选任何形状都会被排除。
+      // 规则同上，但当种类筛选不包含徽章时（用户没选徽章/吧唧），
+      // 形状下拉会被隐藏，此时 filterShape 自动视作「全部」，不过滤任何商品。
       const isBadgeType = splitTypes(item.type).some(t => t.includes('徽章') || t.includes('吧唧'));
+      // 种类筛选是否包含徽章（决定形状下拉要不要显示，以及当前形状筛选是否生效）
+      const typeIncludesBadge = filterType === '全部' || splitTypes(filterType).some(t => t.includes('徽章') || t.includes('吧唧'));
       const itemShape = (() => {
         if (!isBadgeType) return 'na';
-        // 关键词映射（顺序即优先级：先命中先返回）
         const text = String(item.name + ' ' + (item.subtitle || ''));
         if (/心形徽章|心形吧唧/.test(text)) return 'heart';
         if (/方形徽章|方形吧唧/.test(text)) return 'square';
         if (/椭圆徽章|椭圆吧唧/.test(text)) return 'oval';
         if (/矩形徽章|矩形吧唧/.test(text)) return 'rect';
         if (/异形徽章|异形吧唧/.test(text)) return 'irregular';
-        // size 兜底
         if (!item.size) return 'unknown';
         return String(item.size).trim().startsWith('Φ') ? 'round' : 'irregular';
       })();
-      const matchShape = filterShape === '全部'
+      // 只有种类包含徽章时，形状筛选才生效；否则等价于「全部」
+      const matchShape = !typeIncludesBadge || filterShape === '全部'
         ? true
         : itemShape === filterShape;
 
