@@ -13,6 +13,7 @@ import ItemModal from './components/ItemModal';
 import SearchBar from './components/SearchBar';
 import CollectionProgress from './components/CollectionProgress';
 import FolderBar from './components/FolderBar';
+import SyncModal from './components/SyncModal';
 
 // 标准化：去掉括号、书名号、空格等符号，用于模糊匹配
 const normalize = (s) => String(s || '').replace(/[\(\)（）\（\）\[\]【】〈〉《》\s\-·\.]+/g, '').toLowerCase();
@@ -68,6 +69,7 @@ function App() {
   const [filterProductSeries, setFilterProductSeries] = useState(() => getInitialFilter('productseries', ''));
   const [filterOpen, setFilterOpen] = useState(false); // 筛选面板展开/收起
   const [quickMarkMode, setQuickMarkMode] = useState(false); // 快速标记模式：点卡片直接切换已拥有/心愿/无
+  const [showSync, setShowSync] = useState(false); // 同步收藏数据弹窗
   const [searchInput, setSearchInput] = useState(() => getInitialFilter('search', ''));
   // 延迟过滤：输入即时响应，过滤/重渲染在低优先级执行，缓解移动端搜索卡顿
   const searchKeyword = useDeferredValue(searchInput);
@@ -517,6 +519,16 @@ function App() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
+              <button
+                onClick={() => setShowSync(true)}
+                className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 shadow-sm bg-card-bg text-text-primary hover:bg-accent/10"
+                title="跨设备同步收藏数据（手机↔电脑）"
+              >
+                <svg className="w-4 h-4 text-accent/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                同步
+              </button>
             </div>
 
             {filterOpen && (
@@ -650,6 +662,18 @@ function App() {
         onCreateFolder={(name) => handleCreateFolderForModal(modalFolderType, name)}
         onSeriesClick={handleSeriesClick}
       />
+
+      {showSync && (
+        <SyncModal
+          onClose={() => setShowSync(false)}
+          onImport={() => {
+            // 导入后 localStorage 已被 SyncModal 写入；
+            // useCollection 下次 render 时会自动从 localStorage 重拉
+            // （它的 useState initializer 只跑首次，所以这里强制刷新一下最稳）
+            window.location.reload();
+          }}
+        />
+      )}
 
       {showBackTop && (
         <button
