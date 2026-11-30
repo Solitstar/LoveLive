@@ -4,7 +4,7 @@ import { formatCharacterDisplay } from '../data/characters';
 import { LOCAL_IMAGES } from '../data/localImages';
 import { withImgurSize, getCardImgSize } from '../utils/imageUrl';
 
-const GoodsCard = ({ item, onClick, priority = false }) => {
+const GoodsCard = ({ item, onClick, priority = false, quickMarkMode = false }) => {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [fallbackStep, setFallbackStep] = useState(0);
@@ -95,6 +95,7 @@ const GoodsCard = ({ item, onClick, priority = false }) => {
         content-visibility-auto contain-intrinsic-size-[auto_260px]
         will-change-transform
         ${getCardBorder()}
+        ${quickMarkMode ? 'ring-1 ring-yellow-400/40 hover:ring-yellow-400/70' : ''}
       `}
     >
       {getStatusBadge()}

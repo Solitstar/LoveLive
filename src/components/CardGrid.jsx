@@ -2,7 +2,7 @@ import { memo, useEffect, useRef } from 'react';
 import GoodsCard from './GoodsCard';
 import EmptyState from './EmptyState';
 
-const CardGrid = ({ items, onCardClick, onLoadMore, hasMore }) => {
+const CardGrid = ({ items, onCardClick, onLoadMore, hasMore, quickMarkMode = false }) => {
   const sentinelRef = useRef(null);
 
   // 滚动接近底部时触发加载更多（增量渲染）
@@ -28,7 +28,7 @@ const CardGrid = ({ items, onCardClick, onLoadMore, hasMore }) => {
     <>
       <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 md:gap-4">
         {items.map((item, index) => (
-          <GoodsCard key={item.id} item={item} onClick={onCardClick} priority={index < 6} />
+          <GoodsCard key={item.id} item={item} onClick={onCardClick} priority={index < 6} quickMarkMode={quickMarkMode} />
         ))}
       </div>
       {hasMore && (

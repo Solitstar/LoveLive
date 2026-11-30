@@ -45,7 +45,7 @@ const extractSearchParts = (kw) => {
 };
 
 function App() {
-  const { items, setStatus, addPriceRecord, removePriceRecord, updatePriceRecord, increaseWishQuantity, decreaseWishQuantity, setWishPriceMin, setWishPriceMax, ownedCount, ownedItems, ownedTotalQuantity, ownedTotalPrice, wishCount, wishItems, wishTotalQuantity, wishTotalPriceMin, wishTotalPriceMax, totalCount } = useCollection();
+  const { items, setStatus, toggleStatus, addPriceRecord, removePriceRecord, updatePriceRecord, increaseWishQuantity, decreaseWishQuantity, setWishPriceMin, setWishPriceMax, ownedCount, ownedItems, ownedTotalQuantity, ownedTotalPrice, wishCount, wishItems, wishTotalQuantity, wishTotalPriceMin, wishTotalPriceMax, totalCount } = useCollection();
   const [activeTab, setActiveTab] = useState('collection');
   const [selectedItem, setSelectedItem] = useState(null);
   const [exportingImage, setExportingImage] = useState(false);
@@ -66,6 +66,8 @@ function App() {
   const [filterShape, setFilterShape] = useState(() => getInitialFilter('shape', '全部'));
   // 商品系列（从商品名自动识别，详情页点击系列跳转筛选）
   const [filterProductSeries, setFilterProductSeries] = useState(() => getInitialFilter('productseries', ''));
+  const [filterOpen, setFilterOpen] = useState(false); // 筛选面板展开/收起
+  const [quickMarkMode, setQuickMarkMode] = useState(false); // 快速标记模式：点卡片直接切换已拥有/心愿/无
   const [searchInput, setSearchInput] = useState(() => getInitialFilter('search', ''));
   // 延迟过滤：输入即时响应，过滤/重渲染在低优先级执行，缓解移动端搜索卡顿
   const searchKeyword = useDeferredValue(searchInput);
@@ -265,8 +267,13 @@ function App() {
   }, []);
 
   const handleCardClick = useCallback((item) => {
-    setSelectedItem(item);
-  }, []);
+    if (quickMarkMode) {
+      // 快速标记模式：点卡片循环切换 无 → 已拥有 → 心愿 → 无
+      toggleStatus(item.id);
+    } else {
+      setSelectedItem(item);
+    }
+  }, [quickMarkMode, toggleStatus]);
 
   // 文件夹操作
   const currentFolderType = activeTab === 'owned' ? 'owned' : activeTab === 'wishlist' ? 'wish' : null;
@@ -473,27 +480,60 @@ function App() {
 
         {activeTab === 'collection' && (
           <>
-            <div className="mb-6">
+            <div className="mb-4 flex flex-wrap items-center gap-2">
               <SearchBar
                 value={searchInput}
                 onChange={setSearchInput}
                 onClear={() => setSearchInput('')}
+                className="flex-1 min-w-[200px]"
               />
+              <button
+                onClick={() => setQuickMarkMode(v => !v)}
+                className={`shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 shadow-sm ${
+                  quickMarkMode
+                    ? 'bg-yellow-400 text-white hover:bg-yellow-500'
+                    : 'bg-card-bg text-text-primary hover:bg-accent/10'
+                }`}
+                title="点卡片直接切换已拥有/心愿/无"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+                快速标记
+              </button>
+              <button
+                onClick={() => setFilterOpen(v => !v)}
+                className={`shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 shadow-sm ${
+                  filterOpen
+                    ? 'bg-accent-soft text-white hover:bg-accent-soft-hover'
+                    : 'bg-card-bg text-text-primary hover:bg-accent/10'
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                筛选
+                <svg className={`w-3 h-3 transition-transform duration-200 ${filterOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
             </div>
 
-            <FilterBar
-              filterSeries={filterSeries}
-              filterChar={filterChar}
-              filterType={filterType}
-              filterCharCount={filterCharCount}
-              filterShape={filterShape}
-              onSeriesChange={setFilterSeries}
-              onCharChange={setFilterChar}
-              onTypeChange={setFilterType}
-              onCharCountChange={setFilterCharCount}
-              onShapeChange={setFilterShape}
-              onReset={handleReset}
-            />
+            {filterOpen && (
+              <FilterBar
+                filterSeries={filterSeries}
+                filterChar={filterChar}
+                filterType={filterType}
+                filterCharCount={filterCharCount}
+                filterShape={filterShape}
+                onSeriesChange={setFilterSeries}
+                onCharChange={setFilterChar}
+                onTypeChange={setFilterType}
+                onCharCountChange={setFilterCharCount}
+                onShapeChange={setFilterShape}
+                onReset={handleReset}
+              />
+            )}
 
             {filterProductSeries && (
               <div className="mt-3 flex items-center gap-2 text-sm">
@@ -581,7 +621,7 @@ function App() {
           </>
         )}
 
-        <CardGrid items={visibleItems} onCardClick={handleCardClick} onLoadMore={handleLoadMore} hasMore={hasMore} />
+        <CardGrid items={visibleItems} onCardClick={handleCardClick} onLoadMore={handleLoadMore} hasMore={hasMore} quickMarkMode={quickMarkMode} />
 
         <footer className="mt-16 pb-8 text-center">
           <p className="text-text-secondary text-xs sm:text-sm">
