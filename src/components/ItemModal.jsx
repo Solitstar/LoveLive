@@ -134,12 +134,13 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
     >
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
 
-      <div className="absolute inset-0 overflow-y-auto flex items-start justify-center p-4 sm:items-center">
+      <div className="absolute inset-0 overflow-hidden flex items-center justify-center sm:items-center">
         <div
-          className="relative w-full min-w-0 max-w-3xl bg-card-bg rounded-3xl shadow-soft overflow-hidden my-8"
+          className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[92dvh] max-w-3xl bg-card-bg sm:rounded-3xl rounded-none shadow-soft sm:overflow-hidden overflow-hidden flex flex-col"
           onClick={(e) => e.stopPropagation()}
         >
-        <div className="bg-accent/10 px-4 py-3 border-b border-accent/20">
+        {/* 固定头部：返回按钮 + 标题 */}
+        <div className="flex-shrink-0 bg-accent/10 px-3 py-2 sm:px-4 sm:py-3 border-b border-accent/20 flex items-center gap-3">
           <button
             onClick={onClose}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 text-text-secondary text-sm font-medium hover:bg-white hover:text-text-primary transition-all"
@@ -159,12 +160,15 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
             </svg>
             返回
           </button>
+          <h3 className="hidden sm:block text-lg font-bold text-text-primary truncate">{displayName || item.name}</h3>
         </div>
 
-        <div className="p-5 sm:p-8">
-          <div className="flex flex-col sm:flex-row gap-6 sm:gap-8">
-            <div className="w-full sm:w-2/5 flex-shrink-0">
-              <div className="aspect-square rounded-2xl overflow-hidden bg-bg-primary/30 shadow-card">
+        {/* 可滚动主体（手机端单屏撑满视口，内容多时才滚） */}
+        <div className="flex-1 min-h-0 overflow-y-auto sm:p-6 sm:p-8 p-3">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-6">
+            {/* 图片区：手机端缩小到 45% 高度，桌面不变 */}
+            <div className="w-full sm:w-2/5 flex-shrink-0 sm:aspect-auto">
+              <div className="aspect-[4/3] sm:aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-bg-primary/30 shadow-card mx-auto max-w-[200px] sm:max-w-full">
                 {!imgLoaded && (
                   <div className="w-full h-full animate-pulse bg-gradient-to-b from-gray-200 via-gray-100 to-gray-200" />
                 )}
@@ -239,102 +243,109 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
 
             <div className="flex-1 min-w-0 flex flex-col justify-center">
               {item.subtitle && (
-                <p className="text-sm text-text-secondary font-quick mb-1 break-words">
+                <p className="text-[11px] sm:text-sm text-text-secondary font-quick mb-0.5 break-words sm:mb-1">
                   {item.subtitle}
                 </p>
               )}
-              <h3 className="text-xl sm:text-2xl font-bold text-text-primary mb-4 break-words">
+              <h3 className="text-base sm:text-2xl font-bold text-text-primary mb-2 sm:mb-4 break-words">
                 {displayName || item.name}
               </h3>
 
-              {/* 商品信息 */}
-              <div className="space-y-3 text-sm mb-6">
-                <div className="flex">
-                  <span className="w-16 text-text-secondary flex-shrink-0">系列</span>
+              {/* 商品信息（手机端紧凑显示，次要字段折叠） */}
+              <div className="space-y-1 sm:space-y-3 text-[12px] sm:text-sm mb-3 sm:mb-6">
+                <div className="flex gap-1 sm:gap-2">
+                  <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">系列</span>
                   {item.productSeries && item.productSeries.length > 0 ? (
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 min-w-0">
-                      {item.productSeries.map(s => (
+                    <div className="flex flex-wrap gap-x-2 sm:gap-x-3 gap-y-0.5 min-w-0">
+                      {item.productSeries.slice(0, 2).map(s => (
                         <button
                           key={s}
                           onClick={() => onSeriesClick(s)}
-                          className="text-accent hover:underline font-medium break-words text-left"
+                          className="text-accent hover:underline font-medium break-words text-left text-[11px] sm:text-sm"
                           title={`查看「${s}」系列的所有商品`}
                         >
                           {s} →
                         </button>
                       ))}
+                      {item.productSeries.length > 2 && (
+                        <span className="text-text-secondary/60 text-[11px]">+{item.productSeries.length - 2}</span>
+                      )}
                     </div>
                   ) : (
                     <span className="text-text-primary flex-1 min-w-0 break-words">{item.series}</span>
                   )}
                 </div>
-                <div className="flex">
-                  <span className="w-16 text-text-secondary flex-shrink-0">角色</span>
+                <div className="flex gap-1 sm:gap-2">
+                  <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">角色</span>
                   <span className="text-text-primary flex-1 min-w-0 break-words">{formatCharacterDisplay(item.character, item.series)}</span>
                 </div>
-                <div className="flex">
-                  <span className="w-16 text-text-secondary flex-shrink-0">种类</span>
+                <div className="flex gap-1 sm:gap-2">
+                  <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">种类</span>
                   <span className="text-text-primary flex-1 min-w-0 break-words">{splitTypes(item.type).join('/')}</span>
                 </div>
-                <div className="flex">
-                  <span className="w-16 text-text-secondary flex-shrink-0">尺寸</span>
+                <div className="flex gap-1 sm:gap-2">
+                  <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">尺寸</span>
                   <span className="text-text-primary flex-1 min-w-0 whitespace-pre-line break-words">{item.size || '-'}</span>
                 </div>
-                {item.price && (
-                  <div className="flex">
-                    <span className="w-16 text-text-secondary flex-shrink-0">价格</span>
-                    <span className="text-text-primary flex-1 min-w-0 whitespace-pre-line break-words">{item.price}</span>
-                  </div>
-                )}
-                {item.material && (
-                  <div className="flex">
-                    <span className="w-16 text-text-secondary flex-shrink-0">材质</span>
-                    <span className="flex-1 min-w-0 break-words text-text-primary leading-relaxed">{item.material}</span>
-                  </div>
-                )}
-                {item.craft && (
-                  <div className="flex">
-                    <span className="w-16 text-text-secondary flex-shrink-0">工艺</span>
-                    <span className="flex-1 min-w-0 break-words text-text-primary leading-relaxed">{item.craft}</span>
-                  </div>
-                )}
-                {item.artist && (
-                  <div className="flex">
-                    <span className="w-16 text-text-secondary flex-shrink-0">画师</span>
-                    <span className="flex-1 min-w-0 break-words whitespace-pre-line text-text-primary leading-relaxed">{item.artist}</span>
-                  </div>
-                )}
-                {item.remark && (
-                  <div className="flex">
-                    <span className="w-16 text-text-secondary flex-shrink-0">备注</span>
-                    <span className="text-text-primary leading-relaxed">{item.remark}</span>
-                  </div>
-                )}
+                {/* 次要字段：手机端默认隐藏，桌面正常显示 */}
+                <div className="hidden sm:block">
+                  {item.price && (
+                    <div className="flex gap-1 sm:gap-2">
+                      <span className="w-16 text-text-secondary flex-shrink-0">价格</span>
+                      <span className="text-text-primary flex-1 min-w-0 whitespace-pre-line break-words">{item.price}</span>
+                    </div>
+                  )}
+                  {item.material && (
+                    <div className="flex gap-1 sm:gap-2">
+                      <span className="w-16 text-text-secondary flex-shrink-0">材质</span>
+                      <span className="flex-1 min-w-0 break-words text-text-primary leading-relaxed">{item.material}</span>
+                    </div>
+                  )}
+                  {item.craft && (
+                    <div className="flex gap-1 sm:gap-2">
+                      <span className="w-16 text-text-secondary flex-shrink-0">工艺</span>
+                      <span className="flex-1 min-w-0 break-words text-text-primary leading-relaxed">{item.craft}</span>
+                    </div>
+                  )}
+                  {item.artist && (
+                    <div className="flex gap-1 sm:gap-2">
+                      <span className="w-16 text-text-secondary flex-shrink-0">画师</span>
+                      <span className="flex-1 min-w-0 break-words whitespace-pre-line text-text-primary leading-relaxed">{item.artist}</span>
+                    </div>
+                  )}
+                  {item.remark && (
+                    <div className="flex gap-1 sm:gap-2">
+                      <span className="w-16 text-text-secondary flex-shrink-0">备注</span>
+                      <span className="text-text-primary leading-relaxed">{item.remark}</span>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div className="flex flex-wrap gap-3 mb-6">
+              {/* 操作按钮：手机端紧凑 */}
+              <div className="flex gap-2 sm:gap-3 mb-3 sm:mb-6">
                 <button
                   onClick={() => onToggleStatus(item.id, 'owned', selectedVersion)}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium text-white transition-all ${
+                  className={`flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-sm font-medium text-white transition-all ${
                     selectedVersionStatus === 'owned'
                       ? 'bg-yellow-500 shadow-md ring-2 ring-yellow-300'
                       : 'bg-yellow-400 hover:bg-yellow-500'
                   }`}
                 >
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 2l2.9 6.26L21.5 9.27l-5 4.87L17.9 21 12 17.77 6.1 21l1.4-6.86-5-4.87 6.6-1.01L12 2z" />
                   </svg>
                   已拥有
                 </button>
                 <button
                   onClick={() => onToggleStatus(item.id, 'wish', selectedVersion)}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium text-white transition-all ${
+                  className={`flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-sm font-medium text-white transition-all ${
                     selectedVersionStatus === 'wish'
                       ? 'bg-accent-soft-hover shadow-md ring-2 ring-accent/30'
                       : 'bg-accent-soft hover:bg-accent-soft-hover'
                   }`}
                 >
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                   </svg>
                   心愿单
