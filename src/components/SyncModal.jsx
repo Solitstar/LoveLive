@@ -233,11 +233,6 @@ const SyncModal = ({ onClose, onImport }) => {
                     )}
                   </button>
                 </div>
-
-                <p className="text-[11px] text-text-secondary/60 text-center leading-relaxed flex items-center justify-center gap-1">
-                  <IconBulb className="w-3.5 h-3.5 flex-shrink-0" />
-                  复制后可以粘贴到微信/QQ/邮件发给自己，任何方式中转都安全。数据已 gzip 压缩 + 浏览器本地生成，<b>不上传任何服务器</b>。
-                </p>
               </>
             ) : (
               <>
