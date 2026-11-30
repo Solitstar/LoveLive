@@ -33,6 +33,63 @@ const writeLocalStorage = (jsonStr) => {
   return parsed;
 };
 
+// —— 内联 SVG 图标（与全站 stroke 风格统一：strokeWidth 2, round cap/join）——
+const IconClose = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+  </svg>
+);
+const IconUpload = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+  </svg>
+);
+const IconDownload = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+  </svg>
+);
+const IconBook = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+  </svg>
+);
+const IconPhone = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+  </svg>
+);
+const IconLink = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+  </svg>
+);
+const IconCheck = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+  </svg>
+);
+const IconX = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+  </svg>
+);
+const IconClipboard = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+  </svg>
+);
+const IconBulb = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+  </svg>
+);
+const IconAlert = (p = {}) => (
+  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+  </svg>
+);
+
 const SyncModal = ({ onClose, onImport }) => {
   const [tab, setTab] = useState('export'); // 'export' | 'import'
   const [copyStatus, setCopyStatus] = useState('idle'); // idle | ok | fail
@@ -123,9 +180,9 @@ const SyncModal = ({ onClose, onImport }) => {
       const parsed = writeLocalStorage(json);
       const count = Object.keys(parsed).length;
       onImport && onImport(parsed);
-      setImportMsg({ type: 'ok', text: `✅ 导入成功！同步了 ${count} 件商品的收藏状态，请刷新页面查看` });
+      setImportMsg({ type: 'ok', text: `导入成功！同步了 ${count} 件商品的收藏状态，请刷新页面查看` });
     } catch (err) {
-      setImportMsg({ type: 'err', text: '❌ 数据格式无效，可能是粘贴时丢了字符或来自不兼容的版本' });
+      setImportMsg({ type: 'err', text: '数据格式无效，可能是粘贴时丢了字符或来自不兼容的版本' });
     }
   };
 
@@ -145,25 +202,29 @@ const SyncModal = ({ onClose, onImport }) => {
               </svg>
               同步收藏数据
             </h3>
-            <button onClick={onClose} className="text-text-secondary hover:text-text-primary transition-colors text-xl leading-none">✕</button>
+            <button onClick={onClose} className="p-1 text-text-secondary hover:text-text-primary hover:bg-accent/10 rounded-lg transition-colors">
+              <IconClose className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Tab 切换 */}
           <div className="flex-shrink-0 flex border-b border-accent/10">
             {[
-              { key: 'export', label: '📤 导出（当前设备 → 其他设备）' },
-              { key: 'import', label: '📥 导入（其他设备 → 当前设备）' },
+              { key: 'export', icon: IconUpload, label: '导出（当前设备 → 其他设备）' },
+              { key: 'import', icon: IconDownload, label: '导入（其他设备 → 当前设备）' },
             ].map(t => (
               <button
                 key={t.key}
                 onClick={() => { setTab(t.key); setImportMsg(null); }}
-                className={`flex-1 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex-1 py-2.5 text-sm font-medium transition-colors flex items-center justify-center gap-1.5 ${
                   tab === t.key
                     ? 'text-accent border-b-2 border-accent'
                     : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                {t.label}
+                <t.icon className="w-4 h-4" />
+                <span className="hidden sm:inline">{t.label}</span>
+                <span className="sm:hidden">{tab === t.key ? '导出' : '导入'}</span>
               </button>
             ))}
           </div>
@@ -174,7 +235,10 @@ const SyncModal = ({ onClose, onImport }) => {
               <>
                 {/* 使用说明 */}
                 <div className="bg-accent/5 rounded-xl p-3 border border-accent/15 text-xs text-text-secondary space-y-1.5">
-                  <p className="font-semibold text-accent text-sm mb-1">📖 怎么用？3 步搞定跨设备同步</p>
+                  <p className="font-semibold text-accent text-sm mb-1 flex items-center gap-1.5">
+                    <IconBook className="w-4 h-4" />
+                    怎么用？3 步搞定跨设备同步
+                  </p>
                   <p><span className="font-medium text-text-primary">第 1 步：</span>当前设备（手机/电脑）点下面的「复制」或扫右侧二维码。</p>
                   <p><span className="font-medium text-text-primary">第 2 步：</span>新设备打开同一个网址（solitstar.github.io/LoveLive/），确保已登录浏览器。</p>
                   <p><span className="font-medium text-text-primary">第 3 步：</span>顶部「同步收藏数据」→ 切到「导入」→ 粘贴刚才复制的字符 → 点「导入」。</p>
@@ -183,7 +247,10 @@ const SyncModal = ({ onClose, onImport }) => {
                 {/* 二维码 */}
                 {encoded && (
                   <div className="flex flex-col items-center gap-2">
-                    <p className="text-xs text-text-secondary">📱 手机扫码 → 打开新页面后自动填好数据</p>
+                    <p className="text-xs text-text-secondary flex items-center gap-1.5">
+                      <IconPhone className="w-3.5 h-3.5" />
+                      手机扫码 → 打开新页面后自动填好数据
+                    </p>
                     <div className="bg-white rounded-xl p-2 shadow-sm border border-accent/10">
                       <canvas ref={qrCanvasRef} className="block" />
                     </div>
@@ -192,7 +259,10 @@ const SyncModal = ({ onClose, onImport }) => {
 
                 {/* 复制区 */}
                 <div>
-                  <label className="block text-xs text-text-secondary mb-1.5">🔗 同步字符（包含你所有已拥有/心愿/价格数据）</label>
+                  <label className="block text-xs text-text-secondary mb-1.5 flex items-center gap-1.5">
+                    <IconLink className="w-3.5 h-3.5" />
+                    同步字符（包含你所有已拥有/心愿/价格数据）
+                  </label>
                   <textarea
                     ref={textareaRef}
                     readOnly
@@ -205,29 +275,42 @@ const SyncModal = ({ onClose, onImport }) => {
                   <button
                     onClick={handleCopy}
                     disabled={!encoded}
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-accent-soft text-white font-medium text-sm hover:bg-accent-soft-hover disabled:opacity-40 transition-colors"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-accent-soft text-white font-medium text-sm hover:bg-accent-soft-hover disabled:opacity-40 transition-colors inline-flex items-center justify-center gap-1.5"
                   >
-                    {copyStatus === 'ok' ? '✅ 已复制到剪贴板' : copyStatus === 'fail' ? '❌ 复制失败，请手动选中' : '📋 复制字符'}
+                    {copyStatus === 'ok' ? (
+                      <><IconCheck className="w-4 h-4" />已复制到剪贴板</>
+                    ) : copyStatus === 'fail' ? (
+                      <><IconX className="w-4 h-4" />复制失败，请手动选中</>
+                    ) : (
+                      <><IconClipboard className="w-4 h-4" />复制字符</>
+                    )}
                   </button>
                 </div>
 
-                <p className="text-[11px] text-text-secondary/60 text-center leading-relaxed">
-                  💡 复制后可以粘贴到微信/QQ/邮件发给自己，任何方式中转都安全。数据已 gzip 压缩 + 浏览器本地生成，<b>不上传任何服务器</b>。
+                <p className="text-[11px] text-text-secondary/60 text-center leading-relaxed flex items-center justify-center gap-1">
+                  <IconBulb className="w-3.5 h-3.5 flex-shrink-0" />
+                  复制后可以粘贴到微信/QQ/邮件发给自己，任何方式中转都安全。数据已 gzip 压缩 + 浏览器本地生成，<b>不上传任何服务器</b>。
                 </p>
               </>
             ) : (
               <>
                 {/* 使用说明 */}
                 <div className="bg-accent/5 rounded-xl p-3 border border-accent/15 text-xs text-text-secondary space-y-1.5">
-                  <p className="font-semibold text-accent text-sm mb-1">📖 怎么导入？</p>
+                  <p className="font-semibold text-accent text-sm mb-1 flex items-center gap-1.5">
+                    <IconBook className="w-4 h-4" />
+                    怎么导入？
+                  </p>
                   <p><span className="font-medium text-text-primary">方式 A：</span>另一个设备扫了二维码之后，字符会自动填好，直接点「导入」。</p>
                   <p><span className="font-medium text-text-primary">方式 B：</span>从另一个设备复制了字符 → 回到这里点下面的「粘贴」或手动粘贴 → 点「导入」。</p>
-                  <p className="text-accent/70">⚠️ 导入会覆盖当前浏览器已有的收藏数据，请确认已导出备份或当前浏览器是空的。</p>
+                  <p className="text-accent/70 flex items-start gap-1.5">
+                    <IconAlert className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                    导入会覆盖当前浏览器已有的收藏数据，请确认已导出备份或当前浏览器是空的。
+                  </p>
                 </div>
 
                 {/* 粘贴区 */}
                 <div>
-                  <label className="block text-xs text-text-secondary mb-1.5">📝 粘贴同步字符</label>
+                  <label className="block text-xs text-text-secondary mb-1.5">粘贴同步字符</label>
                   <textarea
                     ref={textareaRef}
                     value={importInput}
@@ -240,25 +323,30 @@ const SyncModal = ({ onClose, onImport }) => {
                 <div className="flex gap-2">
                   <button
                     onClick={handlePasteFromClipboard}
-                    className="px-4 py-2.5 rounded-xl bg-bg-primary border border-accent/30 text-text-primary font-medium text-sm hover:bg-accent/10 transition-colors"
+                    className="px-4 py-2.5 rounded-xl bg-bg-primary border border-accent/30 text-text-primary font-medium text-sm hover:bg-accent/10 transition-colors inline-flex items-center justify-center gap-1.5"
                   >
-                    📋 粘贴剪贴板
+                    <IconClipboard className="w-4 h-4" />
+                    粘贴剪贴板
                   </button>
                   <button
                     onClick={handleImport}
                     disabled={!importInput.trim()}
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-accent-soft text-white font-medium text-sm hover:bg-accent-soft-hover disabled:opacity-40 transition-colors"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-accent-soft text-white font-medium text-sm hover:bg-accent-soft-hover disabled:opacity-40 transition-colors inline-flex items-center justify-center gap-1.5"
                   >
-                    ✅ 导入
+                    <IconCheck className="w-4 h-4" />
+                    导入
                   </button>
                 </div>
 
                 {importMsg && (
-                  <div className={`rounded-lg px-3 py-2 text-sm ${
+                  <div className={`rounded-lg px-3 py-2 text-sm inline-flex items-start gap-2 ${
                     importMsg.type === 'ok'
                       ? 'bg-green-50 border border-green-200 text-green-700'
                       : 'bg-red-50 border border-red-200 text-red-600'
                   }`}>
+                    {importMsg.type === 'ok'
+                      ? <IconCheck className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                      : <IconX className="w-4 h-4 flex-shrink-0 mt-0.5" />}
                     {importMsg.text}
                   </div>
                 )}
