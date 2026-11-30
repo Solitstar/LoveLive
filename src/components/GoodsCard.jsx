@@ -137,7 +137,7 @@ const GoodsCard = ({ item, onClick, priority = false }) => {
             {item.subtitle}
           </p>
         )}
-        <h3 className="font-medium text-text-primary text-[11px] sm:text-base mb-1 sm:mb-2 line-clamp-2 leading-tight">
+        <h3 className="font-medium text-text-primary text-[11px] sm:text-base mb-1 sm:mb-2 leading-tight truncate">
           {displayName}
         </h3>
         <div className="flex flex-wrap gap-0.5 sm:gap-1.5">
