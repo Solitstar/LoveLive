@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { strFromU8, strToU8, compressSync, decompressSync } from 'fflate';
-import qrcode from 'qrcode-generator';
 
 const STORAGE_KEY = 'lovelive_collection';
 const SYNC_PREFIX = 'LLV1:'; // 识别前缀，方便误粘贴时自动过滤
@@ -54,16 +53,6 @@ const IconBook = (p = {}) => (
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
   </svg>
 );
-const IconPhone = (p = {}) => (
-  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-  </svg>
-);
-const IconLink = (p = {}) => (
-  <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-  </svg>
-);
 const IconCheck = (p = {}) => (
   <svg {...p} fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
@@ -95,7 +84,6 @@ const SyncModal = ({ onClose, onImport }) => {
   const [copyStatus, setCopyStatus] = useState('idle'); // idle | ok | fail
   const [importInput, setImportInput] = useState('');
   const [importMsg, setImportMsg] = useState(null); // { type: 'ok'|'err', text }
-  const qrCanvasRef = useRef(null);
   const textareaRef = useRef(null);
 
   // 自动生成编码后的同步串
@@ -106,31 +94,6 @@ const SyncModal = ({ onClose, onImport }) => {
       return null;
     }
   }, []);
-
-  // 渲染二维码
-  useEffect(() => {
-    if (tab !== 'export' || !encoded || !qrCanvasRef.current) return;
-    const canvas = qrCanvasRef.current;
-    const qr = qrcode(0, 'M');
-    qr.addData(encoded);
-    qr.make();
-    const size = Math.min(220, window.innerWidth - 80);
-    const cellSize = Math.floor(size / qr.getModuleCount());
-    const total = cellSize * qr.getModuleCount();
-    canvas.width = total;
-    canvas.height = total;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, total, total);
-    ctx.fillStyle = '#3a3a3a';
-    for (let r = 0; r < qr.getModuleCount(); r++) {
-      for (let c = 0; c < qr.getModuleCount(); c++) {
-        if (qr.isDark(r, c)) {
-          ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
-        }
-      }
-    }
-  }, [tab, encoded]);
 
   useEffect(() => {
     const onEsc = (e) => { if (e.key === 'Escape') onClose(); };
@@ -239,30 +202,14 @@ const SyncModal = ({ onClose, onImport }) => {
                     <IconBook className="w-4 h-4" />
                     怎么用？3 步搞定跨设备同步
                   </p>
-                  <p><span className="font-medium text-text-primary">第 1 步：</span>当前设备（手机/电脑）点下面的「复制」或扫右侧二维码。</p>
-                  <p><span className="font-medium text-text-primary">第 2 步：</span>新设备打开同一个网址（solitstar.github.io/LoveLive/），确保已登录浏览器。</p>
-                  <p><span className="font-medium text-text-primary">第 3 步：</span>顶部「同步收藏数据」→ 切到「导入」→ 粘贴刚才复制的字符 → 点「导入」。</p>
+                  <p><span className="font-medium text-text-primary">第 1 步：</span>当前设备（手机/电脑）点下面的「复制字符」。</p>
+                  <p><span className="font-medium text-text-primary">第 2 步：</span>通过微信/QQ/邮件等把字符发到新设备（任何中转都行，<b>不上传服务器</b>）。</p>
+                  <p><span className="font-medium text-text-primary">第 3 步：</span>新设备打开网站 → 顶部「同步收藏数据」→ 切到「导入」→ 粘贴字符 → 点「导入」。</p>
                 </div>
-
-                {/* 二维码 */}
-                {encoded && (
-                  <div className="flex flex-col items-center gap-2">
-                    <p className="text-xs text-text-secondary flex items-center gap-1.5">
-                      <IconPhone className="w-3.5 h-3.5" />
-                      手机扫码 → 打开新页面后自动填好数据
-                    </p>
-                    <div className="bg-white rounded-xl p-2 shadow-sm border border-accent/10">
-                      <canvas ref={qrCanvasRef} className="block" />
-                    </div>
-                  </div>
-                )}
 
                 {/* 复制区 */}
                 <div>
-                  <label className="block text-xs text-text-secondary mb-1.5 flex items-center gap-1.5">
-                    <IconLink className="w-3.5 h-3.5" />
-                    同步字符（包含你所有已拥有/心愿/价格数据）
-                  </label>
+                  <label className="block text-xs text-text-secondary mb-1.5">同步字符（包含你所有已拥有/心愿/价格数据）</label>
                   <textarea
                     ref={textareaRef}
                     readOnly
@@ -300,8 +247,8 @@ const SyncModal = ({ onClose, onImport }) => {
                     <IconBook className="w-4 h-4" />
                     怎么导入？
                   </p>
-                  <p><span className="font-medium text-text-primary">方式 A：</span>另一个设备扫了二维码之后，字符会自动填好，直接点「导入」。</p>
-                  <p><span className="font-medium text-text-primary">方式 B：</span>从另一个设备复制了字符 → 回到这里点下面的「粘贴」或手动粘贴 → 点「导入」。</p>
+                  <p><span className="font-medium text-text-primary">方式 A：</span>点下面的「粘贴剪贴板」自动填入。</p>
+                  <p><span className="font-medium text-text-primary">方式 B：</span>手动粘贴字符到下面的输入框 → 点「导入」。</p>
                   <p className="text-accent/70 flex items-start gap-1.5">
                     <IconAlert className="w-4 h-4 flex-shrink-0 mt-0.5" />
                     导入会覆盖当前浏览器已有的收藏数据，请确认已导出备份或当前浏览器是空的。

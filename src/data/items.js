@@ -13928,7 +13928,7 @@ id: 1354,
   },{
 id: 1355,
   name: 'SIF2徽章(觉醒后)',
-   productSeries: ['SIF2','校服'],
+   productSeries: 'SIF2',
      subtitle: "ラブライブ スクールアイドルフェスティバル2 MIRACLE LIVE 缶バッジ",
     character: '',
     type: '徽章',
