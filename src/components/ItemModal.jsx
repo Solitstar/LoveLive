@@ -326,26 +326,26 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
               <div className="flex gap-2 sm:gap-3 mb-3 sm:mb-6">
                 <button
                   onClick={() => onToggleStatus(item.id, 'owned', selectedVersion)}
-                  className={`flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-sm font-medium text-white transition-all ${
+                  className={`inline-flex flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 sm:py-2 rounded-full text-[12px] sm:text-sm font-medium text-white transition-all leading-none ${
                     selectedVersionStatus === 'owned'
                       ? 'bg-yellow-500 shadow-md ring-2 ring-yellow-300'
                       : 'bg-yellow-400 hover:bg-yellow-500'
                   }`}
                 >
-                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 2l2.9 6.26L21.5 9.27l-5 4.87L17.9 21 12 17.77 6.1 21l1.4-6.86-5-4.87 6.6-1.01L12 2z" />
                   </svg>
                   已拥有
                 </button>
                 <button
                   onClick={() => onToggleStatus(item.id, 'wish', selectedVersion)}
-                  className={`flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-sm font-medium text-white transition-all ${
+                  className={`inline-flex flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 sm:py-2 rounded-full text-[12px] sm:text-sm font-medium text-white transition-all leading-none ${
                     selectedVersionStatus === 'wish'
                       ? 'bg-accent-soft-hover shadow-md ring-2 ring-accent/30'
                       : 'bg-accent-soft hover:bg-accent-soft-hover'
                   }`}
                 >
-                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                   </svg>
                   心愿单
