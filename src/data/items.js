@@ -1,4 +1,4 @@
-﻿import { getCharacterInfo, VALID_SERIES } from './characters.js';
+﻿﻿import { getCharacterInfo, VALID_SERIES } from './characters.js';
 
 // 系列名也可作为角色标记填入 character：商品无具体角色时（原为"其他"），
 // 可改填系列名（如"Aqours"），使该商品在系列筛选中归属于该系列。
