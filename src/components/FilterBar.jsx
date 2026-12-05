@@ -10,20 +10,27 @@ import { getCharacterImage, isPreCroppedAvatar } from '../data/characterImages';
 // 圆形角色头像：远程图加载失败时回落到首字占位
 // 「全部」「其他」不是真实角色，不显示占位圆形
 const CharacterAvatar = ({ name, sizeClass = 'w-6 h-6' }) => {
+  const [loaded, setLoaded] = useState(false);
+  // 切换角色时重置加载状态，避免上一张图残留（残影）
+  useEffect(() => { setLoaded(false); }, [name]);
   if (name === '全部' || name === '其他') return null;
   const src = getCharacterImage(name);
   const initial = name ? name.slice(0, 1) : '?';
   return (
     <span className={`relative ${sizeClass} flex-shrink-0 rounded-full overflow-hidden bg-accent/10`}>
-      <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-accent">
+      <span
+        className={`absolute inset-0 flex items-center justify-center text-[10px] font-bold text-accent transition-opacity duration-150 ${loaded ? 'opacity-0' : 'opacity-100'}`}
+      >
         {initial}
       </span>
       {src && (
         <img
+          key={src}
           src={src}
           alt=""
           loading="lazy"
-          className={`absolute inset-0 w-full h-full object-cover object-top ${isPreCroppedAvatar(src) ? '' : 'scale-[2.9] origin-top'}`}
+          onLoad={() => setLoaded(true)}
+          className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-150 ${loaded ? 'opacity-100' : 'opacity-0'} ${isPreCroppedAvatar(src) ? '' : 'scale-[2.9] origin-top'}`}
           onError={(e) => { e.currentTarget.style.display = 'none'; }}
         />
       )}
