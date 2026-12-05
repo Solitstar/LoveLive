@@ -1,9 +1,10 @@
-export const SERIES_LIST = ['全部', "μ's", 'Aqours','Saint Snow', '虹咲', 'Liella!', '莲之空', '人生不易部', '其他'];
+export const SERIES_LIST = ['全部', "μ's", 'Aqours','Saint Snow', '虹咲', 'Liella!', '莲之空', '人生不易部', 'SCHOOL IDOL MUSICAL', '其他'];
 // 合法系列名集合（不含"全部"），用于判断 character 里写的是系列名而非真实角色
 export const VALID_SERIES = new Set(SERIES_LIST.filter(s => s !== '全部'));
 // 系列下拉/展示用的友好文案（内部值保持不变，避免与商品数据里的 series 值不一致）
 export const SERIES_LABELS = {
   '其他': '其他（非偶像角色）',
+  'SCHOOL IDOL MUSICAL': 'SCHOOL IDOL MUSICAL（学园偶像音乐剧）',
 };
 
 const CHARACTER_DATABASE = [
@@ -86,6 +87,20 @@ const CHARACTER_DATABASE = [
   { name: '山田真绿', series: '人生不易部', romaji: 'Yamada Midori', pinyin: 'shantianzhenlv' },
   { name: '佐佐木翔音', series: '人生不易部', romaji: 'Sasaki Shion', pinyin: 'zuozuomuxiangyin' },
   { name: '调布乃理子', series: '人生不易部', romaji: 'Chofu Noriko', pinyin: 'tiaobunailizi' },
+
+  // SCHOOL IDOL MUSICAL（学园偶像音乐剧）
+  // 椿咲花女子高校
+  { name: '椿瑠璃香', series: 'SCHOOL IDOL MUSICAL', romaji: 'Tsubaki Rurika', pinyin: 'chunliulixiang' },
+  { name: '皇柚叶', series: 'SCHOOL IDOL MUSICAL', romaji: 'Sumeragi Yuzuha', pinyin: 'huangyouye' },
+  { name: '北条雪乃', series: 'SCHOOL IDOL MUSICAL', romaji: 'Hojo Yukino', pinyin: 'beitiaoxuenai' },
+  { name: '天草光', series: 'SCHOOL IDOL MUSICAL', romaji: 'Amakusa Hikaru', pinyin: 'tiancaoguang' },
+  { name: '三笠真绫', series: 'SCHOOL IDOL MUSICAL', romaji: 'Mikasa Maaya', pinyin: 'sanlizhenling' },
+  // 泷樱女学院
+  { name: '泷泽杏', series: 'SCHOOL IDOL MUSICAL', romaji: 'Takizawa Anzu', pinyin: 'longzexing' },
+  { name: '若槻美铃', series: 'SCHOOL IDOL MUSICAL', romaji: 'Wakatsuki Misuzu', pinyin: 'ruoguimeiling' },
+  { name: '来栖乙爱', series: 'SCHOOL IDOL MUSICAL', romaji: 'Kurusu Toa', pinyin: 'laiqiyiai' },
+  { name: '铃贺丽奈', series: 'SCHOOL IDOL MUSICAL', romaji: 'Suzuka Rena', pinyin: 'linghelinai' },
+  { name: '晴风小夜香', series: 'SCHOOL IDOL MUSICAL', romaji: 'Harukaze Sayaka', pinyin: 'qingfengxiaoyexiang' },
 
   // 其他（非偶像角色：家人等）
 ];
