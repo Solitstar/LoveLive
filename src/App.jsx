@@ -184,11 +184,11 @@ function App() {
       const typeExplicitlyBadge = filterType !== '全部' && (filterType.includes('徽章') || filterType.includes('吧唧'));
       const itemShape = (() => {
         const text = String(item.name + ' ' + (item.subtitle || ''));
-        if (/心形徽章|心形吧唧/.test(text)) return 'heart';
-        if (/方形徽章|方形吧唧/.test(text)) return 'square';
-        if (/椭圆徽章|椭圆吧唧/.test(text)) return 'oval';
-        if (/矩形徽章|矩形吧唧/.test(text)) return 'rect';
-        if (/异形徽章|异形吧唧/.test(text)) return 'irregular';
+        if (/心形|心型|爱心形/.test(text)) return 'heart';
+        if (/正方形|方形|方型/.test(text)) return 'square';
+        if (/椭圆|橢圓/.test(text)) return 'oval';
+        if (/矩形|长方形|長方形/.test(text)) return 'rect';
+        if (/异形|異形/.test(text)) return 'irregular';
         if (item.size && String(item.size).trim().startsWith('Φ')) return 'round';
         return 'round'; // 兜底：没关键词也没 size 时归为圆形（绝大多数徽章是圆的）
       })();
