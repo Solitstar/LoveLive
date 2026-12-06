@@ -183,6 +183,8 @@ function App() {
       // 形状下拉被隐藏，此时形状筛选视为「全部」，不过滤。
       const typeExplicitlyBadge = filterType !== '全部' && (filterType.includes('徽章') || filterType.includes('吧唧'));
       const itemShape = (() => {
+        // 商品里手动写了 shape 字段时优先使用，可覆盖下面的自动推断
+        if (item.shape) return item.shape;
         const text = String(item.name + ' ' + (item.subtitle || ''));
         if (/心形徽章|心形吧唧/.test(text)) return 'heart';
         if (/方形徽章|方形吧唧/.test(text)) return 'square';
@@ -269,12 +271,18 @@ function App() {
   }, []);
 
   const handleCardClick = useCallback((item) => {
-    if (quickMarkMode) {
-      // 快速标记模式：点卡片循环切换 无 → 已拥有 → 心愿 → 无
-      toggleStatus(item.id);
-    } else {
+    if (!quickMarkMode) {
       setSelectedItem(item);
+      return;
     }
+    // 快速标记模式：多版本商品打开详情选择版本，避免整件状态混乱
+    const versions = Array.isArray(item.images) ? item.images : [];
+    if (versions.length > 1 && versions.every(v => v && typeof v === 'object' && v.label)) {
+      setSelectedItem(item);
+      return;
+    }
+    // 其余商品点卡片循环切换 无 → 已拥有 → 心愿 → 无
+    toggleStatus(item.id);
   }, [quickMarkMode, toggleStatus]);
 
   // 文件夹操作
@@ -491,6 +499,7 @@ function App() {
               />
               <button
                 onClick={() => setQuickMarkMode(v => !v)}
+                aria-pressed={quickMarkMode}
                 className={`shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 shadow-sm ${
                   quickMarkMode
                     ? 'bg-yellow-400 text-white hover:bg-yellow-500'
@@ -530,6 +539,15 @@ function App() {
                 同步
               </button>
             </div>
+
+            {quickMarkMode && (
+              <div className="mb-4 flex items-start gap-2 px-3 py-2 rounded-xl bg-yellow-50 border border-yellow-200 text-xs sm:text-sm text-yellow-700">
+                <svg className="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>快速标记已开启：点击商品卡片循环切换「无 → 已拥有 → 心愿单 → 无」。多版本商品会打开详情让你选择版本。</span>
+              </div>
+            )}
 
             {filterOpen && (
               <FilterBar

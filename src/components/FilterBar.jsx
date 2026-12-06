@@ -199,10 +199,10 @@ const FilterBar = ({
   const SHAPE_OPTIONS = [
     { value: '全部', label: '全部' },
     { value: 'round', label: '圆形徽章' },
+      { value: 'oval', label: '椭圆徽章' },
     { value: 'heart', label: '心形徽章' },
     { value: 'square', label: '方形徽章' },
-    { value: 'oval', label: '椭圆徽章' },
-    { value: 'rect', label: '矩形徽章' },
+    { value: 'star', label: '星形徽章' },
     { value: 'irregular', label: '异形徽章' },
   ];
   // 仅当种类筛选**显式**选了徽章时才显示形状下拉（选「全部」或其他种类都不显示）

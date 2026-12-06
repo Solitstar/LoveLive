@@ -88,6 +88,7 @@ const GoodsCard = ({ item, onClick, priority = false, quickMarkMode = false }) =
   return (
     <div
       onClick={() => onClick(item)}
+      title={quickMarkMode ? '点击切换标记：无 → 已拥有 → 心愿单 → 无' : undefined}
       className={`
         group relative bg-card-bg rounded-xl sm:rounded-2xl overflow-hidden shadow-card
         cursor-pointer transition-all duration-300 ease-out

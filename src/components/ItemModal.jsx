@@ -166,9 +166,9 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
         {/* 可滚动主体（手机端单屏撑满视口，内容多时才滚） */}
         <div className="flex-1 min-h-0 overflow-y-auto sm:p-6 sm:p-8 p-3">
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-6">
-            {/* 图片区：手机端缩小到 45% 高度，桌面不变 */}
-            <div className="w-full sm:w-2/5 flex-shrink-0 sm:aspect-auto">
-              <div className="aspect-[4/3] sm:aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-bg-primary/30 shadow-card mx-auto max-w-[200px] sm:max-w-full">
+            {/* 图片区：手机端与桌面同样使用大正方形图，不再压缩成 4/3 小图 */}
+            <div className="w-full sm:w-2/5 flex-shrink-0">
+              <div className="aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-bg-primary/30 shadow-card mx-auto w-full max-w-[320px] sm:max-w-full">
                 {!imgLoaded && (
                   <div className="w-full h-full animate-pulse bg-gradient-to-b from-gray-200 via-gray-100 to-gray-200" />
                 )}
@@ -287,35 +287,35 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                   <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">尺寸</span>
                   <span className="text-text-primary flex-1 min-w-0 whitespace-pre-line break-words">{item.size || '-'}</span>
                 </div>
-                {/* 次要字段：手机端默认隐藏，桌面正常显示 */}
-                <div className="hidden sm:block">
+                {/* 价格/材质/工艺/画师/备注：手机端与桌面一致，全部展开显示 */}
+                <div>
                   {item.price && (
                     <div className="flex gap-1 sm:gap-2">
-                      <span className="w-16 text-text-secondary flex-shrink-0">价格</span>
+                      <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">价格</span>
                       <span className="text-text-primary flex-1 min-w-0 whitespace-pre-line break-words">{item.price}</span>
                     </div>
                   )}
                   {item.material && (
                     <div className="flex gap-1 sm:gap-2">
-                      <span className="w-16 text-text-secondary flex-shrink-0">材质</span>
+                      <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">材质</span>
                       <span className="flex-1 min-w-0 break-words text-text-primary leading-relaxed">{item.material}</span>
                     </div>
                   )}
                   {item.craft && (
                     <div className="flex gap-1 sm:gap-2">
-                      <span className="w-16 text-text-secondary flex-shrink-0">工艺</span>
+                      <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">工艺</span>
                       <span className="flex-1 min-w-0 break-words text-text-primary leading-relaxed">{item.craft}</span>
                     </div>
                   )}
                   {item.artist && (
                     <div className="flex gap-1 sm:gap-2">
-                      <span className="w-16 text-text-secondary flex-shrink-0">画师</span>
+                      <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">画师</span>
                       <span className="flex-1 min-w-0 break-words whitespace-pre-line text-text-primary leading-relaxed">{item.artist}</span>
                     </div>
                   )}
                   {item.remark && (
                     <div className="flex gap-1 sm:gap-2">
-                      <span className="w-16 text-text-secondary flex-shrink-0">备注</span>
+                      <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">备注</span>
                       <span className="text-text-primary leading-relaxed">{item.remark}</span>
                     </div>
                   )}
