@@ -184,12 +184,14 @@ const FilterBar = ({
   filterCharCount,
   filterShape,
   filterRinaForm,
+  filterProportion,
   onSeriesChange,
   onCharChange,
   onTypeChange,
   onCharCountChange,
   onShapeChange,
   onRinaFormChange,
+  onProportionChange,
   onReset,
 }) => {
   const CHAR_COUNT_OPTIONS = [
@@ -215,6 +217,13 @@ const FilterBar = ({
     { value: '全部', label: '全部' },
     { value: 'board', label: '板璃' },
     { value: 'face', label: '露脸璃' },
+  ];
+
+  // 比例筛选常驻：商品名/副标题含「Q版」自动归 Q版，其余为正比（App.jsx 中判定）
+  const PROPORTION_OPTIONS = [
+    { value: '全部', label: '全部' },
+    { value: 'normal', label: '正比' },
+    { value: 'chibi', label: 'Q版' },
   ];
 
   // 切走徽章时自动把形状重置为「全部」，避免残留条件
@@ -254,13 +263,13 @@ const FilterBar = ({
     </div>
   );
 
-  // 形状/形态下拉按需出现，列数随之从 4 扩展到 5 或 6
+  // 比例常驻（5 列），形状/形态下拉按需出现时再扩到 6 或 7 列
   const extraCount = (typeExplicitlyBadge ? 1 : 0) + (rinaSelected ? 1 : 0);
   const gridColsClass = extraCount === 0
-    ? 'grid-cols-2 lg:grid-cols-4'
+    ? 'grid-cols-2 lg:grid-cols-5'
     : extraCount === 1
-      ? 'grid-cols-2 lg:grid-cols-5'
-      : 'grid-cols-2 lg:grid-cols-6';
+      ? 'grid-cols-2 lg:grid-cols-6'
+      : 'grid-cols-2 lg:grid-cols-7';
 
   return (
     <div className="bg-card-bg rounded-2xl shadow-card p-4 sm:p-6 mb-6">
@@ -269,6 +278,7 @@ const FilterBar = ({
           <SeriesSelect value={filterSeries} onChange={onSeriesChange} />
           <CharacterSelect value={filterChar} options={availableCharacters} onChange={handleCharChange} />
           {renderSelect('种类', filterType, handleTypeChange, TYPES)}
+          {renderSelect('比例', filterProportion, onProportionChange, PROPORTION_OPTIONS)}
           {typeExplicitlyBadge && renderSelect('形状', filterShape, onShapeChange, SHAPE_OPTIONS)}
           {rinaSelected && renderSelect('璃奈形态', filterRinaForm, onRinaFormChange, RINA_FORM_OPTIONS)}
           {renderSelect('角色数', filterCharCount, onCharCountChange, CHAR_COUNT_OPTIONS)}

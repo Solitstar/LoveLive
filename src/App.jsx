@@ -67,6 +67,8 @@ function App() {
   const [filterShape, setFilterShape] = useState(() => getInitialFilter('shape', '全部'));
   // 天王寺璃奈形态：board=板璃（璃奈板遮脸）、face=露脸璃；仅在角色选中天王寺璃奈时可筛
   const [filterRinaForm, setFilterRinaForm] = useState(() => getInitialFilter('rinaform', '全部'));
+  // 比例：normal=正比、chibi=Q版；商品名/副标题含「Q版」自动归为 Q版，其余为正比
+  const [filterProportion, setFilterProportion] = useState(() => getInitialFilter('prop', '全部'));
   // 商品系列（从商品名自动识别，详情页点击系列跳转筛选）
   const [filterProductSeries, setFilterProductSeries] = useState(() => getInitialFilter('productseries', ''));
   const [filterOpen, setFilterOpen] = useState(false); // 筛选面板展开/收起
@@ -207,16 +209,22 @@ function App() {
         ? true
         : (item.rinaForm || 'face') === filterRinaForm;
 
-      return matchSeries && matchChar && matchType && matchProductSeries && matchStatus && matchCharCount && matchShape && matchRinaForm && matchSearch && matchFolder;
+      // 正比/Q版：名称或副标题含「Q版」（含全角Ｑ、Q 与版之间有空格）即归为 Q版
+      const isChibi = /[QＱ]\s*版/i.test(`${item.name} ${item.subtitle || ''}`);
+      const matchProportion = filterProportion === '全部'
+        ? true
+        : (isChibi ? 'chibi' : 'normal') === filterProportion;
+
+      return matchSeries && matchChar && matchType && matchProductSeries && matchStatus && matchCharCount && matchShape && matchRinaForm && matchProportion && matchSearch && matchFolder;
     });
-  }, [items, searchIndex, filterSeries, filterChar, filterType, filterProductSeries, filterStatus, filterCharCount, filterShape, filterRinaForm, searchKeyword, activeTab, activeFolder, getItemFolderId]);
+  }, [items, searchIndex, filterSeries, filterChar, filterType, filterProductSeries, filterStatus, filterCharCount, filterShape, filterRinaForm, filterProportion, searchKeyword, activeTab, activeFolder, getItemFolderId]);
 
   // 增量渲染：先渲染前 100 张卡片，滚动到底部自动加载更多，避免一次性渲染数千个 DOM
   const PAGE_SIZE = 100;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [filterSeries, filterChar, filterType, filterStatus, filterCharCount, filterShape, filterRinaForm, searchKeyword, activeTab, activeFolder]);
+  }, [filterSeries, filterChar, filterType, filterStatus, filterCharCount, filterShape, filterRinaForm, filterProportion, searchKeyword, activeTab, activeFolder]);
   const visibleItems = useMemo(() => filteredItems.slice(0, visibleCount), [filteredItems, visibleCount]);
   const hasMore = visibleCount < filteredItems.length;
   const handleLoadMore = useCallback(() => {
@@ -231,12 +239,13 @@ function App() {
     if (filterCharCount !== '全部') params.set('charcount', filterCharCount);
     if (filterShape !== '全部') params.set('shape', filterShape);
     if (filterRinaForm !== '全部') params.set('rinaform', filterRinaForm);
+    if (filterProportion !== '全部') params.set('prop', filterProportion);
     if (filterProductSeries) params.set('productseries', filterProductSeries);
     if (searchKeyword) params.set('search', searchKeyword);
     const query = params.toString();
     const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
     window.history.replaceState({}, '', newUrl);
-  }, [filterSeries, filterChar, filterType, filterCharCount, filterShape, filterRinaForm, filterProductSeries, searchKeyword]);
+  }, [filterSeries, filterChar, filterType, filterCharCount, filterShape, filterRinaForm, filterProportion, filterProductSeries, searchKeyword]);
 
   const handleReset = () => {
     setFilterSeries('全部');
@@ -245,6 +254,7 @@ function App() {
     setFilterCharCount('全部');
     setFilterShape('全部');
     setFilterRinaForm('全部');
+    setFilterProportion('全部');
     setFilterProductSeries('');
     setSearchInput('');
   };
@@ -568,12 +578,14 @@ function App() {
                 filterCharCount={filterCharCount}
                 filterShape={filterShape}
                 filterRinaForm={filterRinaForm}
+                filterProportion={filterProportion}
                 onSeriesChange={setFilterSeries}
                 onCharChange={setFilterChar}
                 onTypeChange={setFilterType}
                 onCharCountChange={setFilterCharCount}
                 onShapeChange={setFilterShape}
                 onRinaFormChange={setFilterRinaForm}
+                onProportionChange={setFilterProportion}
                 onReset={handleReset}
               />
             )}
