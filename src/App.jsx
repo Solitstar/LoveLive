@@ -71,6 +71,8 @@ function App() {
   const [filterProportion, setFilterProportion] = useState(() => getInitialFilter('prop', '全部'));
   // 商品系列（从商品名自动识别，详情页点击系列跳转筛选）
   const [filterProductSeries, setFilterProductSeries] = useState(() => getInitialFilter('productseries', ''));
+  // 衣装筛选：详情页点击衣装名跳转，只显示同一衣装的商品
+  const [filterCostume, setFilterCostume] = useState(() => getInitialFilter('costume', ''));
   const [filterOpen, setFilterOpen] = useState(false); // 筛选面板展开/收起
   const [quickMarkMode, setQuickMarkMode] = useState(false); // 快速标记模式：点卡片直接切换已拥有/心愿/无
   const [showSync, setShowSync] = useState(false); // 同步收藏数据弹窗
@@ -120,7 +122,7 @@ function App() {
         char: normalize(it.character),
         type: normalize(it.type),
         text: normalize([
-          it.name, it.type, it.subtitle, it.craft, it.material, it.artist,
+          it.name, it.type, it.subtitle, it.craft, it.material, it.artist, it.costume,
           it.characterRomaji, it.characterAlias, it.characterPinyin,
           it.series, ...(it.productSeries || []),
         ].join(' ')),
@@ -146,7 +148,11 @@ function App() {
           : item.character.includes(filterChar);
       const matchType = filterType === '全部' || splitTypes(item.type).includes(filterType);
       const matchProductSeries = !filterProductSeries || item.productSeries.includes(filterProductSeries);
-      const matchStatus = filterStatus === '全部' || item.status === filterStatus;
+      // 状态筛选：普通商品看整件状态；多版本商品任一版本符合即保留
+      // （这样一版已拥有、另一版心愿时，两个清单都能看到它）
+      const matchStatus = filterStatus === '全部'
+        || item.status === filterStatus
+        || (Array.isArray(item.images) && Object.values(item.versionStatuses || {}).includes(filterStatus));
 
       // 角色数量筛选
       // - 单人 / 多人：按"偶像角色数"归类（吉祥物如 天使熊/Meruli 不计入人数），
@@ -190,11 +196,13 @@ function App() {
         // 商品里手动写了 shape 字段时优先使用，可覆盖下面的自动推断
         if (item.shape) return item.shape;
         const text = String(item.name + ' ' + (item.subtitle || ''));
-        if (/心形徽章|心形吧唧/.test(text)) return 'heart';
-        if (/方形徽章|方形吧唧/.test(text)) return 'square';
-        if (/椭圆徽章|椭圆吧唧/.test(text)) return 'oval';
-        if (/矩形徽章|矩形吧唧/.test(text)) return 'rect';
-        if (/异形徽章|异形吧唧/.test(text)) return 'irregular';
+        // 关键词放宽：兼容「椭圆形徽章」「星型」等写法，避免漏判
+        if (/心形|心型|爱心形/.test(text)) return 'heart';
+        if (/星形|星型|五角星/.test(text)) return 'star';
+        if (/椭圆|橢圓/.test(text)) return 'oval';
+        if (/方形|方型/.test(text)) return 'square';
+        if (/矩形|长方形|長方形/.test(text)) return 'rect';
+        if (/异形|異形/.test(text)) return 'irregular';
         if (item.size && String(item.size).trim().startsWith('Φ')) return 'round';
         return 'round'; // 兜底：没关键词也没 size 时归为圆形（绝大多数徽章是圆的）
       })();
@@ -215,9 +223,42 @@ function App() {
         ? true
         : (isChibi ? 'chibi' : 'normal') === filterProportion;
 
-      return matchSeries && matchChar && matchType && matchProductSeries && matchStatus && matchCharCount && matchShape && matchRinaForm && matchProportion && matchSearch && matchFolder;
+      // 衣装筛选：详情页点击「衣装」跳转过来，按衣装名精确匹配（忽略大小写/空格/括号）
+      const matchCostume = !filterCostume || normalize(item.costume) === normalize(filterCostume);
+
+      return matchSeries && matchChar && matchType && matchProductSeries && matchStatus && matchCharCount && matchShape && matchRinaForm && matchProportion && matchCostume && matchSearch && matchFolder;
     });
-  }, [items, searchIndex, filterSeries, filterChar, filterType, filterProductSeries, filterStatus, filterCharCount, filterShape, filterRinaForm, filterProportion, searchKeyword, activeTab, activeFolder, getItemFolderId]);
+  }, [items, searchIndex, filterSeries, filterChar, filterType, filterProductSeries, filterStatus, filterCharCount, filterShape, filterRinaForm, filterProportion, filterCostume, searchKeyword, activeTab, activeFolder, getItemFolderId]);
+
+  // 收藏/心愿页：多版本商品按版本拆成多条显示，
+  // 这样两个版本都标记时能各占一张卡片，数量/价格也各自独立
+  const displayItems = useMemo(() => {
+    if (filterStatus !== 'owned' && filterStatus !== 'wish') return filteredItems;
+    return filteredItems.flatMap(item => {
+      const versions = Array.isArray(item.images) ? item.images.filter(v => v && v.label) : [];
+      if (versions.length < 2) return [item];
+      const marked = versions.filter(v => item.versionStatuses?.[v.label] === filterStatus);
+      if (marked.length === 0) return [item];
+      return marked.map(v => {
+        const records = (item.priceRecords || []).filter(r => r.version === v.label);
+        const w = item.versionWish?.[v.label] || {};
+        return {
+          ...item,
+          rowKey: `${item.id}__${v.label}`,
+          version: v.label,
+          status: filterStatus,
+          name: v.name || item.name,
+          image: v.url || item.image,
+          priceRecords: records,
+          quantity: records.reduce((s, r) => s + (r.quantity || 0), 0),
+          totalPrice: records.reduce((s, r) => s + (r.price || 0) * (r.quantity || 0), 0),
+          wishQuantity: w.quantity || 1,
+          wishPriceMin: w.min || 0,
+          wishPriceMax: w.max || 0,
+        };
+      });
+    });
+  }, [filteredItems, filterStatus]);
 
   // 增量渲染：先渲染前 100 张卡片，滚动到底部自动加载更多，避免一次性渲染数千个 DOM
   const PAGE_SIZE = 100;
@@ -225,11 +266,11 @@ function App() {
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [filterSeries, filterChar, filterType, filterStatus, filterCharCount, filterShape, filterRinaForm, filterProportion, searchKeyword, activeTab, activeFolder]);
-  const visibleItems = useMemo(() => filteredItems.slice(0, visibleCount), [filteredItems, visibleCount]);
-  const hasMore = visibleCount < filteredItems.length;
+  const visibleItems = useMemo(() => displayItems.slice(0, visibleCount), [displayItems, visibleCount]);
+  const hasMore = visibleCount < displayItems.length;
   const handleLoadMore = useCallback(() => {
-    setVisibleCount(c => Math.min(c + PAGE_SIZE, filteredItems.length));
-  }, [filteredItems.length]);
+    setVisibleCount(c => Math.min(c + PAGE_SIZE, displayItems.length));
+  }, [displayItems.length]);
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -241,11 +282,12 @@ function App() {
     if (filterRinaForm !== '全部') params.set('rinaform', filterRinaForm);
     if (filterProportion !== '全部') params.set('prop', filterProportion);
     if (filterProductSeries) params.set('productseries', filterProductSeries);
+    if (filterCostume) params.set('costume', filterCostume);
     if (searchKeyword) params.set('search', searchKeyword);
     const query = params.toString();
     const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
     window.history.replaceState({}, '', newUrl);
-  }, [filterSeries, filterChar, filterType, filterCharCount, filterShape, filterRinaForm, filterProportion, filterProductSeries, searchKeyword]);
+  }, [filterSeries, filterChar, filterType, filterCharCount, filterShape, filterRinaForm, filterProportion, filterProductSeries, filterCostume, searchKeyword]);
 
   const handleReset = () => {
     setFilterSeries('全部');
@@ -256,6 +298,7 @@ function App() {
     setFilterRinaForm('全部');
     setFilterProportion('全部');
     setFilterProductSeries('');
+    setFilterCostume('');
     setSearchInput('');
   };
 
@@ -270,6 +313,7 @@ function App() {
       setFilterType('全部');
       setFilterCharCount('全部');
       setFilterProductSeries('');
+      setFilterCostume('');
       setSearchInput('');
       setFilterStatus('owned');
     } else if (tab === 'wishlist') {
@@ -278,6 +322,7 @@ function App() {
       setFilterType('全部');
       setFilterCharCount('全部');
       setFilterProductSeries('');
+      setFilterCostume('');
       setSearchInput('');
       setFilterStatus('wish');
     }
@@ -286,6 +331,19 @@ function App() {
   // 点击详情页的系列 → 跳转到图鉴并按该系列筛选（清空搜索词）
   const handleSeriesClick = useCallback((series) => {
     setFilterProductSeries(series);
+    setSearchInput('');
+    setSelectedItem(null);
+    setActiveTab('collection');
+  }, []);
+
+  // 详情页点击衣装名 → 关闭详情，回到图鉴并只显示同一衣装的商品
+  const handleCostumeClick = useCallback((costume) => {
+    setFilterCostume(costume);
+    setFilterSeries('全部');
+    setFilterChar('全部');
+    setFilterType('全部');
+    setFilterCharCount('全部');
+    setFilterProductSeries('');
     setSearchInput('');
     setSelectedItem(null);
     setActiveTab('collection');
@@ -456,7 +514,11 @@ function App() {
   };
 
   const modalItem = selectedItem
-    ? items.find(i => i.id === selectedItem.id) || selectedItem
+    ? (() => {
+        const base = items.find(i => i.id === selectedItem.id) || selectedItem;
+        // 从收藏/心愿列表的「版本行」点进来时，直接定位到该版本
+        return selectedItem.version ? { ...base, version: selectedItem.version } : base;
+      })()
     : null;
 
   // 详情弹窗里的文件夹归属按商品当前状态决定，这样在图鉴页打开商品也能建/选文件夹
@@ -504,6 +566,22 @@ function App() {
           totalCount={totalCount}
           activeTab={activeTab}
         />
+
+        {filterCostume && (
+          <div className="mb-4 flex items-center gap-2 flex-wrap">
+            <span className="text-sm text-text-secondary">衣装筛选</span>
+            <button
+              onClick={() => setFilterCostume('')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent/15 text-accent text-sm font-medium hover:bg-accent/25 transition-colors"
+              title="清除衣装筛选"
+            >
+              {filterCostume}
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        )}
 
         {(activeTab === 'owned' || activeTab === 'wishlist') && (
           <CollectionProgress items={items} ownedItems={ownedItems} filterCharCount={filterCharCount} />
@@ -704,6 +782,7 @@ function App() {
         onMoveToFolder={(folderId) => modalItem && handleMoveToFolder(modalItem.id, folderId, modalFolderType)}
         onCreateFolder={(name) => handleCreateFolderForModal(modalFolderType, name)}
         onSeriesClick={handleSeriesClick}
+        onCostumeClick={handleCostumeClick}
       />
 
       {showSync && (

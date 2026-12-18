@@ -4,7 +4,7 @@ import { formatCharacterDisplay } from '../data/characters';
 import { LOCAL_IMAGES } from '../data/localImages';
 import { withImgurSize, DETAIL_IMG_SIZE, THUMB_IMG_SIZE } from '../utils/imageUrl';
 
-const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePriceRecord, onUpdatePriceRecord, onIncreaseWishQty, onDecreaseWishQty, onSetWishPriceMin, onSetWishPriceMax, folders, itemFolderId, onMoveToFolder, onCreateFolder, onSeriesClick }) => {
+const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePriceRecord, onUpdatePriceRecord, onIncreaseWishQty, onDecreaseWishQty, onSetWishPriceMin, onSetWishPriceMax, folders, itemFolderId, onMoveToFolder, onCreateFolder, onSeriesClick, onCostumeClick }) => {
   const [showFolderPicker, setShowFolderPicker] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [imgSrc, setImgSrc] = useState('');
@@ -49,21 +49,26 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
     return withImgurSize((imageList[idx] && imageList[idx].url) || item.image, THUMB_IMG_SIZE);
   };
 
-  // 切换商品时在渲染阶段同步重置图片状态，避免上一件商品的旧图残留（重影）
-  const prevItemIdRef = useRef(null);
-  if (item && prevItemIdRef.current !== item.id) {
-    prevItemIdRef.current = item.id;
-    // 恢复已保存的版本（如 初版/再贩）
+  // 切换商品/版本时在渲染阶段同步重置图片状态，避免上一件商品的旧图残留（重影）
+  const prevKeyRef = useRef(null);
+  const itemKey = item ? `${item.id}|${item.version || ''}` : null;
+  if (!item) prevKeyRef.current = null;
+  if (item && prevKeyRef.current !== itemKey) {
+    const prevId = prevKeyRef.current ? Number(prevKeyRef.current.split('|')[0]) : null;
+    prevKeyRef.current = itemKey;
+    // 恢复已保存的版本（如 广州/首尔公演、台北公演）
     const savedIdx = item.version
       ? imageList.findIndex(img => img.label === item.version)
       : -1;
     const idx = savedIdx >= 0 ? savedIdx : 0;
-    setSelectedIdx(idx);
-    setDisplayName(imageList[idx].name ? imageList[idx].name : item.name);
-    setImgLoaded(false);
-    const chain = imageChainOf(idx);
-    setImgSrc(chain[0]);
-    setFallbackStep(1);
+    if (prevId !== item.id || idx !== selectedIdx) {
+      setSelectedIdx(idx);
+      setDisplayName(imageList[idx].name ? imageList[idx].name : item.name);
+      setImgLoaded(false);
+      const chain = imageChainOf(idx);
+      setImgSrc(chain[0]);
+      setFallbackStep(1);
+    }
   }
 
   const handleImgError = () => {
@@ -123,9 +128,20 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
   if (!item) return null;
 
   const totalPrice = item.totalPrice || 0;
-  const wishTotalMin = (item.wishPriceMin || 0) * (item.wishQuantity || 0);
-  const wishTotalMax = (item.wishPriceMax || 0) * (item.wishQuantity || 0);
-  const hasRange = (item.wishPriceMax || 0) > 0;
+  // 购入记录按版本归类：版本级商品只展示当前版本的记录，数量/价格各自独立
+  const versionRecords = isVersioned
+    ? (item.priceRecords || []).filter(r => r.version === selectedVersion)
+    : (item.priceRecords || []);
+  const versionQuantity = versionRecords.reduce((sum, r) => sum + (r.quantity || 0), 0);
+  const versionTotalPrice = versionRecords.reduce((sum, r) => sum + (r.price || 0) * (r.quantity || 0), 0);
+  // 心理价与数量：版本级商品取当前版本的设置，普通商品取整件设置
+  const vw = isVersioned ? (item.versionWish?.[selectedVersion] || {}) : null;
+  const wishQty = isVersioned ? (vw.quantity || 1) : (item.wishQuantity || 1);
+  const wishMin = isVersioned ? (vw.min || 0) : (item.wishPriceMin || 0);
+  const wishMax = isVersioned ? (vw.max || 0) : (item.wishPriceMax || 0);
+  const wishTotalMin = wishMin * wishQty;
+  const wishTotalMax = wishMax * wishQty;
+  const hasRange = wishMax > 0;
 
   return (
     <div
@@ -188,6 +204,9 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                   <div className="flex flex-wrap gap-2">
                     {imageList.map((img, idx) => {
                       const vs = item?.versionStatuses?.[img.label];
+                      const vQty = (item.priceRecords || [])
+                        .filter(r => r.version === img.label)
+                        .reduce((s, r) => s + (r.quantity || 0), 0);
                       return (
                         <button
                           key={idx}
@@ -199,13 +218,16 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                           }`}
                         >
                           {img.label}
-                          {/* 版本收藏状态点：黄=已拥有，粉=心愿单 */}
+                          {/* 版本收藏状态：黄点=已拥有，粉点=心愿单；已拥有时再显示该版本数量 */}
                           {vs && (
                             <span
                               className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
                                 vs === 'owned' ? 'bg-yellow-400' : 'bg-accent-soft'
                               }`}
                             />
+                          )}
+                          {vQty > 0 && (
+                            <span className="font-quick tabular-nums opacity-80">×{vQty}</span>
                           )}
                         </button>
                       );
@@ -287,6 +309,18 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                   <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">尺寸</span>
                   <span className="text-text-primary flex-1 min-w-0 whitespace-pre-line break-words">{item.size || '-'}</span>
                 </div>
+                {item.costume && (
+                  <div className="flex gap-1 sm:gap-2">
+                    <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">衣装</span>
+                    <button
+                      onClick={() => onCostumeClick(item.costume)}
+                      className="text-accent hover:underline font-medium break-words text-left flex-1 min-w-0"
+                      title={`查看衣装「${item.costume}」的所有商品`}
+                    >
+                      {item.costume} →
+                    </button>
+                  </div>
+                )}
                 {/* 价格/材质/工艺/画师/备注：手机端与桌面一致，全部展开显示 */}
                 <div>
                   {item.price && (
@@ -429,9 +463,11 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
               {selectedVersionStatus === 'owned' && (
                 <div className="bg-yellow-50/50 rounded-2xl p-4 mb-6 border border-yellow-100">
                   <div className="flex items-center justify-between mb-3">
-                    <p className="text-sm font-semibold text-yellow-700">购入记录</p>
+                    <p className="text-sm font-semibold text-yellow-700">
+                      购入记录{isVersioned ? `（${selectedVersion}）` : ''}
+                    </p>
                     <button
-                      onClick={() => onAddPriceRecord(item.id)}
+                      onClick={() => onAddPriceRecord(item.id, selectedVersion)}
                       className="flex items-center gap-1 px-3 py-1 rounded-full bg-yellow-200 text-yellow-700 text-xs font-medium hover:bg-yellow-300 transition-colors"
                     >
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -441,7 +477,7 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                     </button>
                   </div>
                   <div className="space-y-2">
-                    {(item.priceRecords || []).map((record, idx) => (
+                    {versionRecords.map((record, idx) => (
                       <div key={record.id} className="flex items-center gap-2 p-2 rounded-xl bg-white/80">
                         <span className="text-xs text-text-secondary font-quick w-5 text-center flex-shrink-0">
                           {idx + 1}
@@ -489,14 +525,21 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                     ))}
                   </div>
                   <div className="flex items-center gap-3 pt-3 mt-3 border-t border-yellow-200/60">
-                    <span className="text-sm text-text-secondary">总价</span>
+                    <span className="text-sm text-text-secondary">
+                      {isVersioned ? '本版本总价' : '总价'}
+                    </span>
                     <span className="font-quick font-bold text-lg text-yellow-700">
-                      ¥ {totalPrice.toFixed(2)}
+                      ¥ {versionTotalPrice.toFixed(2)}
                     </span>
                     <span className="text-xs text-yellow-400 ml-auto">
-                      共 {(item.quantity || 0)} 件
+                      共 {versionQuantity} 件
                     </span>
                   </div>
+                  {isVersioned && (
+                    <p className="text-[11px] text-yellow-600/70 mt-2">
+                      全部版本合计 ¥ {totalPrice.toFixed(2)} · 共 {item.quantity || 0} 件
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -504,7 +547,9 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                 <div className="bg-accent-soft/10 rounded-2xl p-4 mb-6 border border-accent-soft/40">
                   <p className="text-sm font-semibold text-accent mb-1">心理价格范围</p>
                   <p className="text-xs text-accent/60 mb-3 leading-relaxed">
-                    设置你愿意接受的买入价格区间。只填最低价 = 心理单价；填区间 = 最低到最高均可接受。
+                    {isVersioned
+                      ? `当前版本：${selectedVersion}。心理价与数量按版本独立保存。`
+                      : '设置你愿意接受的买入价格区间。只填最低价 = 心理单价；填区间 = 最低到最高均可接受。'}
                   </p>
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
@@ -515,8 +560,8 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                           type="number"
                           min="0"
                           step="0.01"
-                          value={item.wishPriceMin || ''}
-                          onChange={(e) => onSetWishPriceMin(item.id, e.target.value)}
+                          value={wishMin || ''}
+                          onChange={(e) => onSetWishPriceMin(item.id, e.target.value, selectedVersion)}
                           placeholder="0.00"
                           className="flex-1 px-3 py-1.5 rounded-lg border border-accent-soft/60 bg-white text-text-primary text-base focus:outline-none focus:ring-2 focus:ring-accent-soft focus:border-transparent font-quick"
                         />
@@ -530,8 +575,8 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                           type="number"
                           min="0"
                           step="0.01"
-                          value={item.wishPriceMax || ''}
-                          onChange={(e) => onSetWishPriceMax(item.id, e.target.value)}
+                          value={wishMax || ''}
+                          onChange={(e) => onSetWishPriceMax(item.id, e.target.value, selectedVersion)}
                           placeholder="0.00"
                           className="flex-1 px-3 py-1.5 rounded-lg border border-accent-soft/60 bg-white text-text-primary text-base focus:outline-none focus:ring-2 focus:ring-accent-soft focus:border-transparent font-quick"
                         />
@@ -541,16 +586,16 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                       <label className="text-sm text-text-secondary w-16 flex-shrink-0">数量</label>
                       <div className="flex items-center gap-2">
                         <button
-                          onClick={() => onDecreaseWishQty(item.id)}
+                          onClick={() => onDecreaseWishQty(item.id, selectedVersion)}
                           className="w-7 h-7 flex items-center justify-center rounded-full bg-white text-accent font-bold border border-accent-soft/60 hover:bg-accent-soft/25 transition-colors"
                         >
                           −
                         </button>
                         <span className="font-quick font-bold text-accent min-w-[32px] text-center">
-                          {item.wishQuantity || 1}
+                          {wishQty}
                         </span>
                         <button
-                          onClick={() => onIncreaseWishQty(item.id)}
+                          onClick={() => onIncreaseWishQty(item.id, selectedVersion)}
                           className="w-7 h-7 flex items-center justify-center rounded-full bg-white text-accent font-bold border border-accent-soft/60 hover:bg-accent-soft/25 transition-colors"
                         >
                           +

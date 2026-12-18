@@ -32,6 +32,10 @@ const CHARACTER_DATABASE = [
  // Saint Snow（LoveLive! Sunshine!!）
   { name: '鹿角圣良', series: 'Saint Snow', romaji: 'Kazuno Sarah', pinyin: 'lujiaoshengliang' },
    { name: '鹿角理亚', series: 'Saint Snow', romaji: ' Kazuno Leah', pinyin: 'lujiaoliyao' },
+    // A-RISE（LoveLive!）
+  { name: '绮罗翼', series: 'A-RISE', romaji: ' Kira Tsubasa', pinyin: 'qiluoyi' },
+   { name: '统堂英玲奈', series: 'A-RISE', romaji: 'Todo Erena', pinyin: 'yongtangyinlingna' },
+   { name: '优木杏树', series: 'A-RISE', romaji: 'Yuki Anju', pinyin: 'youmuxuecai' },
   // 虹咲（LoveLive! 虹咲学园学园偶像同好会）
   { name: '上原步梦', series: '虹咲', romaji: 'Uehara Ayumu', pinyin: 'shangyuanbumeng' },
   { name: '中须霞', series: '虹咲', romaji: 'Nakasu Kasumi', pinyin: 'zhongxuxia' },

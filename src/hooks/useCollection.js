@@ -26,11 +26,19 @@ const loadFromStorage = () => {
           version: val.version || null,
           // 旧数据只有单个 version+status，迁移为 versionStatuses
           versionStatuses: val.versionStatuses || (val.version && val.status ? { [val.version]: val.status } : {}),
-          priceRecords: val.priceRecords && val.priceRecords.length > 0
+          // 版本级心愿设置：{ [版本label]: { quantity, min, max } }
+          versionWish: val.versionWish || {},
+          // 购入记录带 version 字段表示归属版本；旧记录归属到保存的版本
+          priceRecords: (val.priceRecords && val.priceRecords.length > 0
             ? val.priceRecords
             : (val.price > 0
                 ? [{ price: val.price || 0, quantity: val.quantity || 1 }]
-                : [{ price: 0, quantity: val.quantity || 1 }]),
+                : [{ price: 0, quantity: val.quantity || 1 }])
+          ).map(r => (
+            r.version || !val.version || Object.keys(val.versionStatuses || {}).length === 0
+              ? r
+              : { ...r, version: val.version }
+          )),
           wishQuantity: val.wishQuantity || 1,
           wishPriceMin: val.wishPriceMin !== undefined ? val.wishPriceMin : oldWishPrice,
           wishPriceMax: val.wishPriceMax || 0,
@@ -92,6 +100,7 @@ export const useCollection = () => {
         status: deriveStatus(versionStatuses) || saved?.status || null,
         version: saved?.version || null,
         versionStatuses,
+        versionWish: saved?.versionWish || {},
         priceRecords: records,
         quantity,
         totalPrice,
@@ -109,6 +118,7 @@ export const useCollection = () => {
           status: item.status,
           version: item.version || null,
           versionStatuses: item.versionStatuses || {},
+          versionWish: item.versionWish || {},
           priceRecords: item.priceRecords || [],
           wishQuantity: item.wishQuantity || 1,
           wishPriceMin: item.wishPriceMin || 0,
@@ -144,11 +154,16 @@ export const useCollection = () => {
           const nextVersionStatuses = { ...(item.versionStatuses || {}) };
           if (status) nextVersionStatuses[version] = status;
           else delete nextVersionStatuses[version];
-          const hasOwned = Object.values(nextVersionStatuses).includes('owned');
-          // 任一版本仍为已拥有时保留购入记录，否则清空
-          const records = hasOwned
-            ? (item.priceRecords.length > 0 ? item.priceRecords : [{ id: generateRecordId(), price: 0, quantity: 1 }])
-            : [];
+          // 购入记录按版本独立：标记已拥有时只给当前版本补一条记录，
+          // 取消时只移除该版本的记录，另一版本的数量/价格不受影响
+          let records = item.priceRecords || [];
+          if (status === 'owned') {
+            if (!records.some(r => r.version === version)) {
+              records = [...records, { id: generateRecordId(), price: 0, quantity: 1, version }];
+            }
+          } else {
+            records = records.filter(r => r.version !== version);
+          }
           const { quantity, totalPrice } = computeFromRecords(records);
           return {
             ...item,
@@ -176,11 +191,14 @@ export const useCollection = () => {
     );
   };
 
-  const addPriceRecord = (id) => {
+  const addPriceRecord = (id, version) => {
     setItems(prevItems =>
       prevItems.map(item => {
         if (item.id !== id) return item;
-        const records = [...item.priceRecords, { id: generateRecordId(), price: 0, quantity: 1 }];
+        const record = { id: generateRecordId(), price: 0, quantity: 1 };
+        // 版本级商品的记录带上版本标签，便于按版本分别统计
+        if (version) record.version = version;
+        const records = [...item.priceRecords, record];
         const { quantity, totalPrice } = computeFromRecords(records);
         return { ...item, priceRecords: records, quantity, totalPrice };
       })
@@ -260,64 +278,121 @@ export const useCollection = () => {
     );
   };
 
-  const setWishQuantity = (id, quantity) => {
+  // 版本级心愿设置读写：version 有值时写入 versionWish[version]，
+  // 没有版本时写整件商品的字段（非多版本商品走这条）
+  const readVersionWish = (item, version) => {
+    if (!version) return null;
+    const w = item.versionWish?.[version] || {};
+    return {
+      quantity: w.quantity || 1,
+      min: w.min || 0,
+      max: w.max || 0,
+    };
+  };
+
+  const writeVersionWish = (item, version, patch) => {
+    const prev = item.versionWish?.[version] || {};
+    const nextWish = { ...(item.versionWish || {}) };
+    const merged = {
+      quantity: prev.quantity || 1,
+      min: prev.min || 0,
+      max: prev.max || 0,
+      ...patch,
+    };
+    // 三个值都回到默认值时移除该版本的记录，避免残留空对象
+    if (merged.quantity === 1 && merged.min === 0 && merged.max === 0) delete nextWish[version];
+    else nextWish[version] = merged;
+    return nextWish;
+  };
+
+  const setWishQuantity = (id, quantity, version) => {
     setItems(prevItems =>
       prevItems.map(item => {
         if (item.id !== id) return item;
         const qty = Math.max(1, Math.floor(quantity || 1));
+        if (version) return { ...item, versionWish: writeVersionWish(item, version, { quantity: qty }) };
         return { ...item, wishQuantity: qty };
       })
     );
   };
 
-  const increaseWishQuantity = (id) => {
+  const increaseWishQuantity = (id, version) => {
     setItems(prevItems =>
       prevItems.map(item => {
         if (item.id !== id) return item;
+        if (version) {
+          const cur = readVersionWish(item, version).quantity;
+          return { ...item, versionWish: writeVersionWish(item, version, { quantity: cur + 1 }) };
+        }
         return { ...item, wishQuantity: (item.wishQuantity || 1) + 1 };
       })
     );
   };
 
-  const decreaseWishQuantity = (id) => {
+  const decreaseWishQuantity = (id, version) => {
     setItems(prevItems =>
       prevItems.map(item => {
         if (item.id !== id) return item;
-        const qty = Math.max(1, (item.wishQuantity || 1) - 1);
-        return { ...item, wishQuantity: qty };
+        if (version) {
+          const cur = readVersionWish(item, version).quantity;
+          return { ...item, versionWish: writeVersionWish(item, version, { quantity: Math.max(1, cur - 1) }) };
+        }
+        return { ...item, wishQuantity: Math.max(1, (item.wishQuantity || 1) - 1) };
       })
     );
   };
 
-  const setWishPriceMin = (id, price) => {
+  const setWishPriceMin = (id, price, version) => {
     setItems(prevItems =>
       prevItems.map(item => {
         if (item.id !== id) return item;
         const p = Math.max(0, parseFloat(price) || 0);
+        if (version) return { ...item, versionWish: writeVersionWish(item, version, { min: p }) };
         return { ...item, wishPriceMin: p };
       })
     );
   };
 
-  const setWishPriceMax = (id, price) => {
+  const setWishPriceMax = (id, price, version) => {
     setItems(prevItems =>
       prevItems.map(item => {
         if (item.id !== id) return item;
         const p = Math.max(0, parseFloat(price) || 0);
+        if (version) return { ...item, versionWish: writeVersionWish(item, version, { max: p }) };
         return { ...item, wishPriceMax: p };
       })
     );
   };
 
-  const ownedCount = items.filter(item => item.status === 'owned').length;
-  const ownedItems = items.filter(item => item.status === 'owned');
-  const ownedTotalQuantity = items.reduce((sum, item) => sum + (item.status === 'owned' ? (item.quantity || 0) : 0), 0);
-  const ownedTotalPrice = items.reduce((sum, item) => sum + (item.status === 'owned' ? (item.totalPrice || 0) : 0), 0);
-  const wishCount = items.filter(item => item.status === 'wish').length;
-  const wishItems = items.filter(item => item.status === 'wish');
-  const wishTotalQuantity = items.reduce((sum, item) => sum + (item.status === 'wish' ? (item.wishQuantity || 0) : 0), 0);
-  const wishTotalPriceMin = items.reduce((sum, item) => sum + (item.status === 'wish' ? (item.wishPriceMin || 0) * (item.wishQuantity || 0) : 0), 0);
-  const wishTotalPriceMax = items.reduce((sum, item) => sum + (item.status === 'wish' ? (item.wishPriceMax || 0) * (item.wishQuantity || 0) : 0), 0);
+  // 版本级商品任一版本命中即视为该状态（一版已拥有、另一版心愿时两边都统计）
+  const hasStatus = (item, s) => item.status === s
+    || (Array.isArray(item.images) && Object.values(item.versionStatuses || {}).includes(s));
+
+  const ownedCount = items.filter(item => hasStatus(item, 'owned')).length;
+  const ownedItems = items.filter(item => hasStatus(item, 'owned'));
+  const ownedTotalQuantity = items.reduce((sum, item) => sum + (hasStatus(item, 'owned') ? (item.quantity || 0) : 0), 0);
+  const ownedTotalPrice = items.reduce((sum, item) => sum + (hasStatus(item, 'owned') ? (item.totalPrice || 0) : 0), 0);
+  // 心愿统计按「版本」展开：多版本商品若两个版本都标记心愿，数量与价格分别累加
+  const wishEntries = items.flatMap(item => {
+    const versions = Array.isArray(item.images) ? item.images.filter(v => v && v.label) : [];
+    if (versions.length > 1) {
+      return versions
+        .filter(v => item.versionStatuses?.[v.label] === 'wish')
+        .map(v => {
+          const w = item.versionWish?.[v.label] || {};
+          return { quantity: w.quantity || 1, min: w.min || 0, max: w.max || 0 };
+        });
+    }
+    return item.status === 'wish'
+      ? [{ quantity: item.wishQuantity || 1, min: item.wishPriceMin || 0, max: item.wishPriceMax || 0 }]
+      : [];
+  });
+
+  const wishCount = items.filter(item => hasStatus(item, 'wish')).length;
+  const wishItems = items.filter(item => hasStatus(item, 'wish'));
+  const wishTotalQuantity = wishEntries.reduce((sum, e) => sum + e.quantity, 0);
+  const wishTotalPriceMin = wishEntries.reduce((sum, e) => sum + e.min * e.quantity, 0);
+  const wishTotalPriceMax = wishEntries.reduce((sum, e) => sum + e.max * e.quantity, 0);
 
   return {
     items,
