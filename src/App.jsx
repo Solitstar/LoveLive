@@ -122,7 +122,8 @@ function App() {
         char: normalize(it.character),
         type: normalize(it.type),
         text: normalize([
-          it.name, it.type, it.subtitle, it.craft, it.material, it.artist, it.costume,
+          it.name, it.type, it.subtitle, it.craft, it.material, it.artist,
+          ...(Array.isArray(it.costume) ? it.costume : [it.costume]),
           it.characterRomaji, it.characterAlias, it.characterPinyin,
           it.series, ...(it.productSeries || []),
         ].join(' ')),
@@ -223,8 +224,9 @@ function App() {
         ? true
         : (isChibi ? 'chibi' : 'normal') === filterProportion;
 
-      // 衣装筛选：详情页点击「衣装」跳转过来，按衣装名精确匹配（忽略大小写/空格/括号）
-      const matchCostume = !filterCostume || normalize(item.costume) === normalize(filterCostume);
+      // 衣装筛选：详情页点击「衣装」跳转过来，按衣装名匹配（支持一件商品对应多套衣装）
+      const matchCostume = !filterCostume || (Array.isArray(item.costume) ? item.costume : [item.costume])
+        .some(c => normalize(c) === normalize(filterCostume));
 
       return matchSeries && matchChar && matchType && matchProductSeries && matchStatus && matchCharCount && matchShape && matchRinaForm && matchProportion && matchCostume && matchSearch && matchFolder;
     });

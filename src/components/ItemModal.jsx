@@ -142,6 +142,10 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
   const wishTotalMin = wishMin * wishQty;
   const wishTotalMax = wishMax * wishQty;
   const hasRange = wishMax > 0;
+  // 衣装支持单个字符串或数组（一件商品可对应多套衣装）
+  const costumeList = Array.isArray(item.costume)
+    ? item.costume.filter(Boolean)
+    : (item.costume ? [item.costume] : []);
 
   return (
     <div
@@ -309,16 +313,21 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                   <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">尺寸</span>
                   <span className="text-text-primary flex-1 min-w-0 whitespace-pre-line break-words">{item.size || '-'}</span>
                 </div>
-                {item.costume && (
+                {costumeList.length > 0 && (
                   <div className="flex gap-1 sm:gap-2">
                     <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">衣装</span>
-                    <button
-                      onClick={() => onCostumeClick(item.costume)}
-                      className="text-accent hover:underline font-medium break-words text-left flex-1 min-w-0"
-                      title={`查看衣装「${item.costume}」的所有商品`}
-                    >
-                      {item.costume} →
-                    </button>
+                    <div className="flex flex-wrap gap-x-2 sm:gap-x-3 gap-y-0.5 min-w-0 flex-1">
+                      {costumeList.map(c => (
+                        <button
+                          key={c}
+                          onClick={() => onCostumeClick(c)}
+                          className="text-accent hover:underline font-medium break-words text-left"
+                          title={`查看衣装「${c}」的所有商品`}
+                        >
+                          {c} →
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
                 {/* 价格/材质/工艺/画师/备注：手机端与桌面一致，全部展开显示 */}

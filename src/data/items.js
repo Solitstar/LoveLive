@@ -24,8 +24,9 @@ const SERIES_MARKERS = VALID_SERIES;
  *   'round' 圆形、'square' 方形、'heart' 心形、'star' 星形、'oval' 椭圆、'irregular' 异形
  * 手动填写的 shape 优先于自动识别。
  *
- * 衣装名称：在商品里写 costume: '衣装名'（如 costume: 'MIRAI TICKET'），
- * 详情页会显示「衣装」一行且可点击，点击后只显示同一衣装名的所有商品；搜索框也能按衣装名搜到。
+ * 衣装名称：在商品里写 costume: '衣装名'（如 costume: 'MIRAI TICKET'）；
+ * 一件商品对应多套衣装时写成数组 costume: ['衣装A', '衣装B']。
+ * 详情页会显示「衣装」并支持点击，点击后只显示同一衣装名的所有商品；搜索框也能按衣装名搜到。
  */
 
 
@@ -7407,7 +7408,7 @@ id: 614,
   },{
 id: 615,
   name: 'AA la徽章',
-  productSeries: 'Angelic Angel',
+  costume: 'Angelic Angel',
      subtitle: 'ラブライブ! 海外缶バッジ  ',
     character: '东条希',
     type: '徽章',
@@ -7417,7 +7418,7 @@ id: 615,
   },{
 id: 616,
   name: 'AA la徽章',
-  productSeries: 'Angelic Angel',
+   costume: 'Angelic Angel',
      subtitle: 'ラブライブ! 海外缶バッジ  ',
     character: '星空凛',
     type: '徽章',
@@ -7427,7 +7428,7 @@ id: 616,
   },{
 id: 617,
   name: 'AA la徽章',
-  productSeries: 'Angelic Angel',
+   costume: 'Angelic Angel',
      subtitle: 'ラブライブ! 海外缶バッジ  ',
     character: '绚濑绘里',
     type: '徽章',
@@ -7437,7 +7438,7 @@ id: 617,
   },{
 id: 618,
   name: 'AA la徽章',
-  productSeries: 'Angelic Angel',
+   costume: 'Angelic Angel',
      subtitle: 'ラブライブ! 海外缶バッジ  ',
     character: '西木野真姬',
     type: '徽章',
@@ -7447,7 +7448,7 @@ id: 618,
   },{
 id: 619,
   name: 'AA la徽章',
-  productSeries: 'Angelic Angel',
+   costume: 'Angelic Angel',
      subtitle: 'ラブライブ! 海外缶バッジ  ',
     character: '园田海未',
     type: '徽章',
@@ -7457,7 +7458,7 @@ id: 619,
   },{
 id: 620,
   name: 'AA la徽章',
-  productSeries: 'Angelic Angel',
+   costume: 'Angelic Angel',
      subtitle: 'ラブライブ! 海外缶バッジ  ',
     character: '高坂穗乃果',
     type: '徽章',
@@ -7467,7 +7468,7 @@ id: 620,
   },{
 id: 621,
   name: 'AA la徽章',
-  productSeries: 'Angelic Angel',
+   costume: 'Angelic Angel',
      subtitle: 'ラブライブ! 海外缶バッジ  ',
     character: '南小鸟',
     type: '徽章',
@@ -7477,7 +7478,7 @@ id: 621,
   },{
 id: 622,
   name: 'AA la徽章',
-  productSeries: 'Angelic Angel',
+   costume: 'Angelic Angel',
      subtitle: 'ラブライブ! 海外缶バッジ  ',
     character: '小泉花阳',
     type: '徽章',
@@ -7487,7 +7488,7 @@ id: 622,
   },{
 id: 623,
   name: 'AA la徽章',
-  productSeries: 'Angelic Angel',
+   costume: 'Angelic Angel',
      subtitle: 'ラブライブ! 海外缶バッジ  ',
     character: '矢泽妮可',
     type: '徽章',
