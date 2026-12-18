@@ -34869,7 +34869,7 @@ id: 3323,
     character: '高海千歌',
     type: '磁铁',
     size: '约W40×H40mm',
-    price: '[盲抽]400円(含税)\n[抱盒]6,050円(含税)',
+    price: '[盲抽]400円(含税)',
     image: 'https://imgbed.heliar.top/i/9SFV6TYwjFoyERWo_%E9%AB%98%E6%B5%B7%E5%8D%83%E6%AD%8C.png',
   },
 

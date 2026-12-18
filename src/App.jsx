@@ -336,14 +336,15 @@ function App() {
     setActiveTab('collection');
   }, []);
 
-  // 详情页点击衣装名 → 关闭详情，回到图鉴并只显示同一衣装的商品
+  // 详情页点击衣装名 → 关闭详情，回到图鉴并只显示同一衣装的商品；
+  // 保留当前角色筛选（选了角色就只看该角色在该衣装下的商品，没选则显示所有角色）
   const handleCostumeClick = useCallback((costume) => {
     setFilterCostume(costume);
     setFilterSeries('全部');
-    setFilterChar('全部');
     setFilterType('全部');
     setFilterCharCount('全部');
     setFilterProductSeries('');
+    setFilterStatus('全部');
     setSearchInput('');
     setSelectedItem(null);
     setActiveTab('collection');
