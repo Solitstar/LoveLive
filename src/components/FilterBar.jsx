@@ -219,7 +219,7 @@ const FilterBar = ({
     { value: 'face', label: '露脸璃' },
   ];
 
-  // 比例筛选常驻：商品名/副标题含「Q版」自动归 Q版，其余为正比（App.jsx 中判定）
+  // 比例筛选常驻：玩偶类、或商品名/副标题含「Q版」自动归 Q版，其余为正比（App.jsx 中判定）
   const PROPORTION_OPTIONS = [
     { value: '全部', label: '全部' },
     { value: 'normal', label: '正比' },

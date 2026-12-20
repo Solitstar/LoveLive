@@ -67,7 +67,7 @@ function App() {
   const [filterShape, setFilterShape] = useState(() => getInitialFilter('shape', '全部'));
   // 天王寺璃奈形态：board=板璃（璃奈板遮脸）、face=露脸璃；仅在角色选中天王寺璃奈时可筛
   const [filterRinaForm, setFilterRinaForm] = useState(() => getInitialFilter('rinaform', '全部'));
-  // 比例：normal=正比、chibi=Q版；商品名/副标题含「Q版」自动归为 Q版，其余为正比
+  // 比例：normal=正比、chibi=Q版；玩偶类或商品名/副标题含「Q版」自动归为 Q版，其余为正比
   const [filterProportion, setFilterProportion] = useState(() => getInitialFilter('prop', '全部'));
   // 商品系列（从商品名自动识别，详情页点击系列跳转筛选）
   const [filterProductSeries, setFilterProductSeries] = useState(() => getInitialFilter('productseries', ''));
@@ -219,8 +219,10 @@ function App() {
         ? true
         : (item.rinaForm || 'face') === filterRinaForm;
 
-      // 正比/Q版：名称或副标题含「Q版」（含全角Ｑ、Q 与版之间有空格）即归为 Q版
-      const isChibi = /[QＱ]\s*版/i.test(`${item.name} ${item.subtitle || ''}`);
+      // 正比/Q版：名称或副标题含「Q版」（含全角Ｑ、Q 与版之间有空格）即归为 Q版；
+      // 玩偶类（毛绒玩偶、坐姿玩偶等）本身是 Q 版造型，自动归为 Q版
+      const isPlush = splitTypes(item.type).includes('玩偶') || /玩偶/.test(item.name);
+      const isChibi = isPlush || /[QＱ]\s*版/i.test(`${item.name} ${item.subtitle || ''}`);
       const matchProportion = filterProportion === '全部'
         ? true
         : (isChibi ? 'chibi' : 'normal') === filterProportion;
