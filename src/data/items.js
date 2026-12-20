@@ -48992,6 +48992,18 @@ id: 4270,
     price: '[盲抽]710円(含税)',
     image: 'https://imgbed.heliar.top/i/itIT7c1PTMnA4CsV_GIGO-HS-SHIKISHI-08.png',
   },
+  {
+    id: 4490,
+    name: 'GIGO联动特典透卡',
+    productSeries: 'GIGO联动',
+    costume: '15周年GiGO×fanfancy+联动',
+    subtitle: 'ラブライブ！蓮ノ空女学院スクールアイドルクラブ クリアカード GiGO',
+    character: '日野下花帆，村野沙耶香，大泽瑠璃乃，乙宗梢，徒町小铃，安养寺姬芽，赛拉丝·柳田·利林费尔德，桂城泉',
+    type: '透卡',
+    size: '约100×148mm',
+    remark: '在特产店购买商品每满2,000日元(含税)即赠送透卡1张',
+    image: 'https://imgbed.heliar.top/i/fVp7672obZPhBFj-_GIGO-HS-GROUP-01.png',
+  },
 ];
 
 export const TYPES = ["全部", "徽章", "玩偶", "磁铁","贴纸","杯垫","餐垫","立牌","亚克力卡","相卡","透卡","色纸","挂件","文具", "海报","挂画","生活","服饰","其他", '生日卡', '立牌/挂件'];
