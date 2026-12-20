@@ -50124,6 +50124,18 @@ productSeries: 'GIGO联动',
     price: '[盲抽]770円(含税)',
     image: 'https://imgbed.heliar.top/i/qbFb277EdcEgcYFR_GIGO-AQOURS-TSTAND-09.png',
   },
+  {
+    id: 4586,
+    name: 'GIGO联动特典Q版透卡',
+    subtitle: 'ラブライブ！サンシャイン!! クリアカード GiGO',
+    remark: '在特产店购买商品每满2,000日元(含税)即赠送透卡1张',
+    productSeries: 'GIGO联动',
+    costume: 'GIGOT恤',
+    character: '高海千歌，樱内梨子，松浦果南，黑泽黛雅，渡边曜，津岛善子，国木田花丸，小原鞠莉，黑泽露比',
+    type: '透卡',
+    size: '约100×148mm',
+    image: 'https://imgbed.heliar.top/i/XVB1jcNp_5I3vSg0_GIGO-AQOURS-QGROUP-01.png',
+  },
 ];
 
 export const TYPES = ["全部", "徽章", "玩偶", "磁铁","贴纸","杯垫","餐垫","立牌","亚克力卡","相卡","透卡","色纸","挂件","文具", "海报","挂画","生活","服饰","其他", '生日卡', '立牌/挂件'];
