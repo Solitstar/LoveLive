@@ -125,7 +125,7 @@ function App() {
           it.name, it.type, it.subtitle, it.craft, it.material, it.artist,
           ...(Array.isArray(it.costume) ? it.costume : [it.costume]),
           it.characterRomaji, it.characterAlias, it.characterPinyin,
-          it.series, ...(it.productSeries || []),
+          it.series, ...(Array.isArray(it.productSeries) ? it.productSeries : (it.productSeries ? [it.productSeries] : [])),
         ].join(' ')),
       });
     }
@@ -148,7 +148,8 @@ function App() {
           ? isCharacterless(item.character)
           : item.character.includes(filterChar);
       const matchType = filterType === '全部' || splitTypes(item.type).includes(filterType);
-      const matchProductSeries = !filterProductSeries || item.productSeries.includes(filterProductSeries);
+      const productSeriesText = Array.isArray(item.productSeries) ? item.productSeries.join(',') : (item.productSeries || '');
+      const matchProductSeries = !filterProductSeries || productSeriesText.includes(filterProductSeries);
       // 状态筛选：普通商品看整件状态；多版本商品任一版本符合即保留
       // （这样一版已拥有、另一版心愿时，两个清单都能看到它）
       const matchStatus = filterStatus === '全部'

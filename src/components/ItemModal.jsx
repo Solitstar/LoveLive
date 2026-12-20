@@ -95,6 +95,9 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
   };
 
   const itemType = item?.status;
+  const productSeriesList = Array.isArray(item?.productSeries)
+    ? item.productSeries
+    : (item?.productSeries ? [item.productSeries] : []);
 
   // 新建文件夹：点「创建」按钮或按回车都会走这里
   const submitNewFolder = () => {
@@ -281,9 +284,9 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
               <div className="space-y-1 sm:space-y-3 text-[12px] sm:text-sm mb-3 sm:mb-6">
                 <div className="flex gap-1 sm:gap-2">
                   <span className="w-12 sm:w-16 text-text-secondary flex-shrink-0">系列</span>
-                  {item.productSeries && item.productSeries.length > 0 ? (
+                  {productSeriesList.length > 0 ? (
                     <div className="flex flex-wrap gap-x-2 sm:gap-x-3 gap-y-0.5 min-w-0">
-                      {item.productSeries.slice(0, 2).map(s => (
+                      {productSeriesList.slice(0, 2).map(s => (
                         <button
                           key={s}
                           onClick={() => onSeriesClick(s)}
@@ -293,8 +296,8 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
                           {s} →
                         </button>
                       ))}
-                      {item.productSeries.length > 2 && (
-                        <span className="text-text-secondary/60 text-[11px]">+{item.productSeries.length - 2}</span>
+                      {productSeriesList.length > 2 && (
+                        <span className="text-text-secondary/60 text-[11px]">+{productSeriesList.length - 2}</span>
                       )}
                     </div>
                   ) : (
