@@ -11,6 +11,7 @@
     "write-version": "node scripts/write-version.cjs",
     "auto-id": "node scripts/auto-id.cjs",
     "manifest": "node scripts/generate-image-manifest.cjs",
+    "upload-images": "node scripts/upload-images.cjs",
     "build": "npm run manifest && npm run auto-id && npm run write-version && vite build",
     "lint": "oxlint",
     "preview": "vite preview",

@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+.env.local
+
+# 商品图裁切中间产物（上传图床后不需要入库）
+crops/
 
 # Editor directories and files
 .vscode/*
