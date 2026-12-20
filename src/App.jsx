@@ -45,6 +45,13 @@ const extractSearchParts = (kw) => {
   return { chars, types, rest };
 };
 
+// 剩余关键词按「英文/数字段」与「中文段」拆词后逐词做包含匹配（AND），
+// 避免「gigo毛绒」这类中英混输必须整段连续出现才命中
+const matchRestKeyword = (text, rest) => {
+  const tokens = rest.match(/[a-z0-9]+|[\u4e00-\u9fff]+/g);
+  return !tokens || tokens.every((t) => text.includes(t));
+};
+
 function App() {
   const { items, setStatus, toggleStatus, addPriceRecord, removePriceRecord, updatePriceRecord, increaseWishQuantity, decreaseWishQuantity, setWishPriceMin, setWishPriceMax, ownedCount, ownedItems, ownedTotalQuantity, ownedTotalPrice, wishCount, wishItems, wishTotalQuantity, wishTotalPriceMin, wishTotalPriceMax, totalCount } = useCollection();
   const [activeTab, setActiveTab] = useState('collection');
@@ -174,7 +181,7 @@ function App() {
         if (!chars.every(cn => idx.char.includes(cn))) return false;
         if (!types.every(tn => idx.type.includes(tn))) return false;
         if (!rest) return true;
-        return idx.text.includes(rest);
+        return matchRestKeyword(idx.text, rest);
       })();
 
       // 文件夹过滤
