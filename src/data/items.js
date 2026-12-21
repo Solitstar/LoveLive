@@ -52396,6 +52396,17 @@ id: 4651,
     price: '1,430円(含税)',
     image: 'https://imgbed.heliar.top/i/qhQO6-mLflt6UcyC_GIGO-LIELLA-CARDFOLDER.png',
   },
+  {
+    id: 4773,
+    name: 'GIGO联动特典透卡(熊猫)',
+    remark: '在特产店购买商品每满2,000日元(含税)即赠送透卡1张',
+    productSeries: 'GIGO联动',
+    costume: '熊猫',
+    character: '涩谷香音,唐可可,岚千砂都,平安名堇,叶月恋,樱小路希奈子,米女芽衣,若菜四季,鬼塚夏美,薇恩·玛格丽特,鬼塚冬毬',
+    type: '卡片',
+    size: '约100×148mm',
+    image: 'https://imgbed.heliar.top/i/vrtjUgqmPwXishrv_GIGO-LIELLA-PANDA-CLEAR.png',
+  },
 ];
 
 export const TYPES = ["全部", "徽章", "玩偶", "磁铁","贴纸","杯垫","餐垫","立牌","卡片","相卡","色纸","挂件","文具", "海报","挂画","生活","服饰","其他",];
