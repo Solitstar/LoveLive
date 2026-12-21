@@ -10,7 +10,7 @@ export const TYPE_GROUPS = [
   { key: 'home', label: '家居日用', types: ['杯垫', '磁铁', '餐垫', '桌垫', '抱枕', '毛巾', '夹子'] },
   { key: 'plush', label: '玩偶', types: ['毛绒玩偶', '趴趴', '团子', '玩偶配件'] },
   { key: 'stationery', label: '文具', types: ['收纳壳', '文件夹', '便签本', '收纳册', '书签', '笔记本', '笔'] },
-  { key: 'clothing', label: '服饰配饰', types: ['上衣', '外套', '帽子', '包袋', '配饰'] },
+  { key: 'clothing', label: '服饰', types: ['上衣', '外套', '帽子', '包袋', '配饰'] },
   { key: 'decor', label: '挂画海报', types: ['挂画', '海报', '挂布'] },
   { key: 'other', label: '其他', types: ['其他'] },
 ];
