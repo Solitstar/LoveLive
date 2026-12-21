@@ -6,7 +6,7 @@ export const TYPE_GROUPS = [
   { key: 'badge', label: '徽章', types: ['徽章'], shapeSub: true },
   { key: 'stand', label: '摆件', types: ['立牌', '画板', '画框', '亚克力砖', '麻将', '手办'] },
   { key: 'charm', label: '挂件', types: ['挂件'] },
-  { key: 'card', label: '纸片', types: ['卡片', '贴纸', '相卡', '色纸', '拍立得', '明信片', '票根'] },
+  { key: 'card', label: '纸片', types: ['卡片', '贴纸', '相卡', '色纸', '拍立得', '明信片'] },
   { key: 'home', label: '生活', types: ['杯垫', '磁铁', '餐垫', '桌垫', '抱枕', '毛巾', '夹子'] },
   { key: 'plush', label: '玩偶', types: ['毛绒玩偶', '趴趴', '团子', '玩偶配件'] },
   { key: 'stationery', label: '文具', types: ['收纳壳', '文件夹', '便签本', '收纳册', '书签', '笔记本', '笔'] },
