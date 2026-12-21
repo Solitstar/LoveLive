@@ -52697,6 +52697,15 @@ id: 4651,
     size: '约100×148mm',
     image: 'https://imgbed.heliar.top/i/wEC5BTdHZ-tviwhJ_GIGO-LOVECA-CLEAR-LIELLA-01.png',
   },
+  {
+    id: 4808,
+    name: 'GIGO联动特典透卡(Loveca2026)',
+    productSeries: ['Loveca', 'GIGO联动'],
+    character: '高坂穗乃果,绚濑绘里,南小鸟,园田海未,星空凛,西木野真姬,东条希,小泉花阳,矢泽妮可',
+    type: '卡片',
+    size: '约100×148mm',
+    image: 'https://imgbed.heliar.top/i/LX1zoPAr1CT1_ohl_GIGO-LOVECA-CLEAR-MUSE-01.png',
+  },
 ];
 
 export const TYPES = ["全部", "徽章", "玩偶", "磁铁","贴纸","杯垫","餐垫","立牌","卡片","相卡","色纸","挂件","文具", "海报","挂画","生活","服饰","其他",];
