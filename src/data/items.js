@@ -1,4 +1,4 @@
-import { getCharacterInfo, VALID_SERIES } from './characters.js';
+﻿import { getCharacterInfo, VALID_SERIES } from './characters.js';
 
 // 系列名也可作为角色标记填入 character：商品无具体角色时（原为"其他"），
 // 可改填系列名（如"Aqours"），使该商品在系列筛选中归属于该系列。
@@ -52254,9 +52254,9 @@ id: 4651,
   },
   {
     id: 4761,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '涩谷香音,其他',
     type: '挂件',
@@ -52266,9 +52266,9 @@ id: 4651,
   },
   {
     id: 4762,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '唐可可,其他',
     type: '挂件',
@@ -52278,9 +52278,9 @@ id: 4651,
   },
   {
     id: 4763,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '岚千砂都,其他',
     type: '挂件',
@@ -52290,9 +52290,9 @@ id: 4651,
   },
   {
     id: 4764,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '平安名堇,其他',
     type: '挂件',
@@ -52302,9 +52302,9 @@ id: 4651,
   },
   {
     id: 4765,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '叶月恋,其他',
     type: '挂件',
@@ -52314,9 +52314,9 @@ id: 4651,
   },
   {
     id: 4766,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '樱小路希奈子,其他',
     type: '挂件',
@@ -52326,9 +52326,9 @@ id: 4651,
   },
   {
     id: 4767,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '米女芽衣,其他',
     type: '挂件',
@@ -52338,9 +52338,9 @@ id: 4651,
   },
   {
     id: 4768,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '若菜四季,其他',
     type: '挂件',
@@ -52350,9 +52350,9 @@ id: 4651,
   },
   {
     id: 4769,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '鬼塚夏美,其他',
     type: '挂件',
@@ -52362,9 +52362,9 @@ id: 4651,
   },
   {
     id: 4770,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '薇恩·玛格丽特,其他',
     type: '挂件',
@@ -52374,15 +52374,27 @@ id: 4651,
   },
   {
     id: 4771,
-    name: '印章风图标亚克力挂件',
+    name: 'GIGO CAFE联动印章风图标亚克力挂件',
     subtitle: 'スタンプ風アイコンアクリルキーホルダー(Liella!)',
-    remark: '盲抽随机1款(全11款)',
+
     productSeries: 'GIGO联动',
     character: '鬼塚冬毬,其他',
     type: '挂件',
     size: '约W42×H50mm',
     price: '[盲抽]660円(含税)',
     image: 'https://imgbed.heliar.top/i/lsf6OTzIxgBBPxiG_GIGO-LIELLA-STAMPKEY-11.png',
+  },
+  {
+    id: 4772,
+    name: 'GIGO CAFE联动相卡收纳册(童话)',
+    subtitle: 'ブロマイドホルダー (童話モチーフ衣装)',
+    productSeries: 'GIGO联动',
+    costume: '童话',
+    character: '涩谷香音,唐可可,岚千砂都,平安名堇,叶月恋,樱小路希奈子,米女芽衣,若菜四季,鬼塚夏美,薇恩·玛格丽特,鬼塚冬毬',
+    type: '文具',
+    size: '约H158mm×W117mm×D18mm',
+    price: '1,430円(含税)',
+    image: 'https://imgbed.heliar.top/i/qhQO6-mLflt6UcyC_GIGO-LIELLA-CARDFOLDER.png',
   },
 ];
 
