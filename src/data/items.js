@@ -52658,6 +52658,7 @@ id: 4651,
   {
     id: 4806,
     name: 'GIGO联动特典透卡(Loveca2026)',
+    subtitle: 'ラブライブ！蓮ノ空 クリアカード GiGO',
     productSeries: ['Loveca', 'GIGO联动'],
     character: '日野下花帆,村野沙耶香,大泽瑠璃乃,百生吟子,乙宗梢,安养寺姬芽,赛拉丝·柳田·利林费尔德,桂城泉',
     type: '卡片',
