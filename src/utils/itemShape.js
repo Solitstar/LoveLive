@@ -7,7 +7,6 @@ export const SHAPE_OPTIONS = [
   { value: 'oval', label: '椭圆' },
   { value: 'heart', label: '心形' },
   { value: 'square', label: '方形' },
-  { value: 'rect', label: '矩形' },
   { value: 'star', label: '星形' },
   { value: 'irregular', label: '异形' },
 ];

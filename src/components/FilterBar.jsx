@@ -6,7 +6,7 @@ import {
   SERIES_LABELS,
   getCharactersBySeries,
 } from '../data/characters';
-import { getCharacterImage, isPreCroppedAvatar } from '../data/characterImages';
+import { getCharacterImage, isPreCroppedAvatar, preloadCharacterImages } from '../data/characterImages';
 
 // 圆形角色头像：远程图加载失败时回落到首字占位
 // 「全部」「其他」不是真实角色，不显示占位圆形
@@ -23,7 +23,7 @@ const CharacterAvatar = ({ name, sizeClass = 'w-6 h-6' }) => {
         <img
           src={src}
           alt=""
-          loading="lazy"
+          decoding="async"
           className={`absolute inset-0 w-full h-full object-cover object-top ${isPreCroppedAvatar(src) ? '' : 'scale-[2.9] origin-top'}`}
           onError={(e) => { e.currentTarget.style.display = 'none'; }}
         />
@@ -114,6 +114,12 @@ const SeriesSelect = ({ value, onChange }) => {
 const CharacterSelect = ({ value, options, onChange }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const optionsKey = options.join('|');
+
+  // 选项变化（如切换系列）时立即预加载头像，展开下拉即可直接命中缓存
+  useEffect(() => {
+    preloadCharacterImages(optionsKey.split('|'));
+  }, [optionsKey]);
 
   useEffect(() => {
     if (!open) return;

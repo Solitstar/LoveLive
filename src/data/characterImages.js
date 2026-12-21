@@ -1,22 +1,23 @@
 // 角色头像
-// - μ's / Aqours：官方 All Stars 全球站方形头像（420×420）
-// - 虹咲 / Liella! / 莲之空 / 蓝鸟：lovelive-anime.jp 官方头肩图，已本地化到 src/assets/characters/（本地图优先，自动覆盖下面的远程图源）
-// - 其他：萌娘百科 320px 缩略图（配合头像放大裁切）
-// 注：虹咲在 OFFICIAL 中仍保留 All Stars 方图作为兜底，仅当本地图缺失时才会用到
+// - 所有企划角色头像均已本地化到 src/assets/characters/（WebP，约 160px），同源加载、体积小
+// - μ's / Aqours 的远程官方 All Stars 方图（420×420）仅作兜底
+// - 其他未收录角色：萌娘百科 320px 缩略图（配合头像放大裁切）
 const AS_BASE = 'https://lovelive-as-global.com/assets/img/member';
 const MOEGIRL_BASE = 'https://storage.moegirl.org.cn';
 
-// 本地自定义头像：把图片放进 src/assets/characters/，文件名 = 角色名（如 高桥波尔卡.png）
-// 同名本地图优先于下面的远程图源
+// 本地自定义头像：把图片放进 src/assets/characters/，文件名 = 角色名（如 高桥波尔卡.webp）
+// 同名本地图优先于下面的远程图源；同名多格式时优先 webp（体积最小）
 const LOCAL_AVATARS = import.meta.glob('../assets/characters/*.{png,jpg,jpeg,webp}', {
   eager: true,
   import: 'default',
 });
 const LOCAL_BY_NAME = {};
-Object.entries(LOCAL_AVATARS).forEach(([path, url]) => {
-  const fileName = path.split('/').pop() || '';
-  LOCAL_BY_NAME[fileName.replace(/\.[^.]+$/, '')] = url;
-});
+Object.entries(LOCAL_AVATARS)
+  .sort(([a], [b]) => (a.endsWith('.webp') ? 1 : 0) - (b.endsWith('.webp') ? 1 : 0))
+  .forEach(([path, url]) => {
+    const fileName = path.split('/').pop() || '';
+    LOCAL_BY_NAME[fileName.replace(/\.[^.]+$/, '')] = url;
+  });
 const LOCAL_URLS = new Set(Object.values(LOCAL_BY_NAME));
 
 const OFFICIAL = {
@@ -115,3 +116,17 @@ export const getCharacterImage = (name) => {
 /** 是否已是头肩构图（本地自定义图 / 官方方图），这类图无需再放大裁切 */
 export const isPreCroppedAvatar = (src) =>
   Boolean(src && (LOCAL_URLS.has(src) || src.includes('lovelive-as-global.com')));
+
+const preloaded = new Set();
+/** 预加载一组角色头像（去重），让角色下拉展开时直接命中浏览器缓存 */
+export const preloadCharacterImages = (names = []) => {
+  if (typeof Image === 'undefined') return;
+  for (const name of names) {
+    const src = getCharacterImage(name);
+    if (!src || preloaded.has(src)) continue;
+    preloaded.add(src);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  }
+};
