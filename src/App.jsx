@@ -5,6 +5,7 @@ import { useVersionCheck } from './hooks/useVersionCheck';
 import { useFolders } from './hooks/useFolders';
 import { getCharactersBySeries, ALL_CHARACTERS, SERIES_LIST, isCharacterless, countRealCharacters, OTHER_SERIES_CHARACTERS } from './data/characters';
 import { splitTypes, TYPES } from './data/items';
+import { getItemShape, isBadgeType } from './utils/itemShape';
 import Header from './components/Header';
 import StatsBar from './components/StatsBar';
 import FilterBar from './components/FilterBar';
@@ -197,27 +198,13 @@ function App() {
       }
 
       // 形状筛选：仅对徽章类商品生效。
-      // 推断优先级：商品名/副标题形状关键词 > size 字段（Φ 开头 = 圆形）> 默认归为圆形。
       // 当种类筛选未显式选徽章时（filterType === '全部' 或选了其他类型），
       // 形状下拉被隐藏，此时形状筛选视为「全部」，不过滤。
-      const typeExplicitlyBadge = filterType !== '全部' && (filterType.includes('徽章') || filterType.includes('吧唧'));
-      const itemShape = (() => {
-        // 商品里手动写了 shape 字段时优先使用，可覆盖下面的自动推断
-        if (item.shape) return item.shape;
-        const text = String(item.name + ' ' + (item.subtitle || ''));
-        // 关键词放宽：兼容「椭圆形徽章」「星型」等写法，避免漏判
-        if (/心形|心型|爱心形/.test(text)) return 'heart';
-        if (/星形|星型|五角星/.test(text)) return 'star';
-        if (/椭圆|橢圓/.test(text)) return 'oval';
-        if (/方形|方型/.test(text)) return 'square';
-        if (/矩形|长方形|長方形/.test(text)) return 'rect';
-        if (/异形|異形/.test(text)) return 'irregular';
-        if (item.size && String(item.size).trim().startsWith('Φ')) return 'round';
-        return 'round'; // 兜底：没关键词也没 size 时归为圆形（绝大多数徽章是圆的）
-      })();
+      // 形状判定与应用到收集进度的口径统一在 utils/itemShape.js
+      const typeExplicitlyBadge = isBadgeType(filterType);
       const matchShape = !typeExplicitlyBadge || filterShape === '全部'
         ? true
-        : itemShape === filterShape;
+        : getItemShape(item) === filterShape;
 
       // 璃奈形态筛选：仅当角色筛选选中「天王寺璃奈」时生效。
       // 商品可写 rinaForm: 'board'（板璃）；不写默认 'face'（露脸璃，绝大多数商品露脸）。

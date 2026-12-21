@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { TYPES } from '../data/items';
+import { SHAPE_OPTIONS, isBadgeType } from '../utils/itemShape';
 import {
   SERIES_LIST,
   SERIES_LABELS,
@@ -200,17 +201,8 @@ const FilterBar = ({
     { value: '多人', label: '多人' },
     { value: '其他(不含角色)', label: '其他(不含角色)' },
   ];
-  const SHAPE_OPTIONS = [
-    { value: '全部', label: '全部' },
-    { value: 'round', label: '圆形徽章' },
-      { value: 'oval', label: '椭圆徽章' },
-    { value: 'heart', label: '心形徽章' },
-    { value: 'square', label: '方形徽章' },
-    { value: 'star', label: '星形徽章' },
-    { value: 'irregular', label: '异形徽章' },
-  ];
   // 仅当种类筛选**显式**选了徽章时才显示形状下拉（选「全部」或其他种类都不显示）
-  const typeExplicitlyBadge = filterType !== '全部' && (filterType.includes('徽章') || filterType.includes('吧唧'));
+  const typeExplicitlyBadge = isBadgeType(filterType);
   // 仅当角色筛选选中「天王寺璃奈」时才显示形态下拉（板璃=璃奈板遮脸 / 露脸璃）
   const rinaSelected = filterChar === '天王寺璃奈';
   const RINA_FORM_OPTIONS = [
@@ -228,7 +220,7 @@ const FilterBar = ({
 
   // 切走徽章时自动把形状重置为「全部」，避免残留条件
   const handleTypeChange = (v) => {
-    const nowExplicit = v !== '全部' && (v.includes('徽章') || v.includes('吧唧'));
+    const nowExplicit = isBadgeType(v);
     if (!nowExplicit && filterShape !== '全部') onShapeChange('全部');
     onTypeChange(v);
   };

@@ -1,17 +1,30 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { getCharactersBySeries, isCharacterless, countRealCharacters } from '../data/characters';
 import { TYPES, splitTypes } from '../data/items';
+import { SHAPE_OPTIONS, getItemShape, isBadgeType } from '../utils/itemShape';
 
 const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) => {
   const [selectedChar, setSelectedChar] = useState('全部');
   const [selectedType, setSelectedType] = useState('全部');
   const [selectedCharCount, setSelectedCharCount] = useState('全部');
+  const [selectedShape, setSelectedShape] = useState('全部');
   const [searchText, setSearchText] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
   const searchRef = useRef(null);
   const dropdownRef = useRef(null);
 
   const CHAR_COUNT_OPTIONS = ['全部', '单人', '多人', '其他(不含角色)'];
+
+  // 形状筛选：与列表筛选一致，仅在种类显式选了徽章时才生效
+  const typeExplicitlyBadge = isBadgeType(selectedType);
+  const effectiveShape = typeExplicitlyBadge ? selectedShape : '全部';
+  const shapeMatch = (item) => effectiveShape === '全部' || getItemShape(item) === effectiveShape;
+
+  // 切走徽章时自动把形状重置为「全部」，避免残留条件
+  const handleTypeChange = (v) => {
+    if (!isBadgeType(v) && selectedShape !== '全部') setSelectedShape('全部');
+    setSelectedType(v);
+  };
 
   const totalCount = items.length;
   const ownedCount = ownedItems.length;
@@ -61,7 +74,7 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
     setShowDropdown(false);
   };
 
-  // 按角色+种类统计
+  // 按角色+种类（+徽章形状）统计
   const hasFilter = selectedChar !== '全部' || selectedType !== '全部' || selectedCharCount !== '全部';
   const charStats = useMemo(() => {
     if (!hasFilter) return null;
@@ -73,7 +86,7 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
           ? isCharacterless(item.character)
           : item.character.split(/[,，]/).map(c => c.trim()).includes(selectedChar);
       const matchType = selectedType === '全部' || splitTypes(item.type).includes(selectedType);
-      return matchChar && matchType && charCountMatch(item);
+      return matchChar && matchType && charCountMatch(item) && shapeMatch(item);
     });
 
     const charOwned = ownedItems.filter(item => {
@@ -83,7 +96,7 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
           ? isCharacterless(item.character)
           : item.character.split(/[,，]/).map(c => c.trim()).includes(selectedChar);
       const matchType = selectedType === '全部' || splitTypes(item.type).includes(selectedType);
-      return matchChar && matchType && charCountMatch(item);
+      return matchChar && matchType && charCountMatch(item) && shapeMatch(item);
     });
 
     const percent = charTotal.length > 0
@@ -96,7 +109,7 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
       uncollected: charTotal.length - charOwned.length,
       percent,
     };
-  }, [selectedChar, selectedType, selectedCharCount, items, ownedItems, filterCharCount]);
+  }, [selectedChar, selectedType, selectedCharCount, effectiveShape, items, ownedItems, filterCharCount]);
 
   const progressColor = 'from-accent/30 to-accent';
 
@@ -126,7 +139,7 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
       {/* 角色+种类筛选 */}
       <div className="border-t border-accent/10 pt-4">
         <label className="block text-xs text-text-secondary mb-2 font-medium">
-          按角色、种类和角色数查看收集进度
+          按角色、种类、徽章形状和角色数查看收集进度
         </label>
         <div className="flex flex-col sm:flex-row gap-2 mb-4">
           {/* 角色搜索 */}
@@ -158,11 +171,13 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
               <div className="absolute top-full left-0 right-0 mt-1 bg-card-bg rounded-xl shadow-soft border border-accent/10 max-h-52 overflow-y-auto z-30">
                 {filteredChars.map((char) => {
                   const count = char === '全部' ? (
-                    selectedType === '全部' ? totalCount : items.filter(item => splitTypes(item.type).includes(selectedType)).length
+                    selectedType === '全部'
+                      ? (effectiveShape === '全部' ? totalCount : items.filter(shapeMatch).length)
+                      : items.filter(item => splitTypes(item.type).includes(selectedType) && shapeMatch(item)).length
                   ) : items.filter(item => {
                     const mChar = item.character.split(/[,，]/).map(c => c.trim()).includes(char);
                     const mType = selectedType === '全部' || splitTypes(item.type).includes(selectedType);
-                    return mChar && mType;
+                    return mChar && mType && shapeMatch(item);
                   }).length;
                   const isActive = selectedChar === char;
                   return (
@@ -190,7 +205,7 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
           <div className="relative w-full sm:w-40">
             <select
               value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
+              onChange={(e) => handleTypeChange(e.target.value)}
               className="appearance-none w-full px-4 py-2.5 pr-8 rounded-xl bg-bg-primary border border-accent/20
                          text-text-primary text-sm font-medium
                          cursor-pointer transition-all duration-300
@@ -207,6 +222,26 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
             </select>
             <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-accent text-sm">▾</span>
           </div>
+
+          {/* 徽章形状选择：与列表筛选一致，选了徽章种类才出现 */}
+          {typeExplicitlyBadge && (
+            <div className="relative w-full sm:w-36">
+              <select
+                value={selectedShape}
+                onChange={(e) => setSelectedShape(e.target.value)}
+                className="appearance-none w-full px-4 py-2.5 pr-8 rounded-xl bg-bg-primary border border-accent/20
+                           text-text-primary text-sm font-medium
+                           cursor-pointer transition-all duration-300
+                           hover:border-accent/40 hover:shadow-soft
+                           focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+              >
+                {SHAPE_OPTIONS.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-accent text-sm">▾</span>
+            </div>
+          )}
 
           {/* 角色数选择 */}
           <div className="relative w-full sm:w-36">
@@ -233,6 +268,7 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
             <h4 className="font-bold text-sm text-text-primary mb-3">
               {selectedChar !== '全部' ? selectedChar : '全部角色'}
               {selectedType !== '全部' && ` · ${selectedType}`}
+              {effectiveShape !== '全部' && ` · ${(SHAPE_OPTIONS.find(o => o.value === effectiveShape)?.label || '').replace('徽章', '')}`}
               {selectedCharCount !== '全部' && ` · ${selectedCharCount}`}
               {' '}收集详情
             </h4>
