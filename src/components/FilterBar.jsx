@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { TYPES } from '../data/items';
-import { SHAPE_OPTIONS, isBadgeType } from '../utils/itemShape';
+import { SHAPE_OPTIONS, isShapeFilterType } from '../utils/itemShape';
 import {
   SERIES_LIST,
   SERIES_LABELS,
@@ -201,8 +201,8 @@ const FilterBar = ({
     { value: '多人', label: '多人' },
     { value: '其他(不含角色)', label: '其他(不含角色)' },
   ];
-  // 仅当种类筛选**显式**选了徽章时才显示形状下拉（选「全部」或其他种类都不显示）
-  const typeExplicitlyBadge = isBadgeType(filterType);
+  // 仅当种类筛选**显式**选了徽章/杯垫时才显示形状下拉（选「全部」或其他种类都不显示）
+  const typeExplicitlyShape = isShapeFilterType(filterType);
   // 仅当角色筛选选中「天王寺璃奈」时才显示形态下拉（板璃=璃奈板遮脸 / 露脸璃）
   const rinaSelected = filterChar === '天王寺璃奈';
   const RINA_FORM_OPTIONS = [
@@ -218,9 +218,9 @@ const FilterBar = ({
     { value: 'chibi', label: 'Q版' },
   ];
 
-  // 切走徽章时自动把形状重置为「全部」，避免残留条件
+  // 切走徽章/杯垫时自动把形状重置为「全部」，避免残留条件
   const handleTypeChange = (v) => {
-    const nowExplicit = isBadgeType(v);
+    const nowExplicit = isShapeFilterType(v);
     if (!nowExplicit && filterShape !== '全部') onShapeChange('全部');
     onTypeChange(v);
   };
@@ -256,7 +256,7 @@ const FilterBar = ({
   );
 
   // 比例常驻（5 列），形状/形态下拉按需出现时再扩到 6 或 7 列
-  const extraCount = (typeExplicitlyBadge ? 1 : 0) + (rinaSelected ? 1 : 0);
+  const extraCount = (typeExplicitlyShape ? 1 : 0) + (rinaSelected ? 1 : 0);
   const gridColsClass = extraCount === 0
     ? 'grid-cols-2 lg:grid-cols-5'
     : extraCount === 1
@@ -271,7 +271,7 @@ const FilterBar = ({
           <CharacterSelect value={filterChar} options={availableCharacters} onChange={handleCharChange} />
           {renderSelect('种类', filterType, handleTypeChange, TYPES)}
           {renderSelect('比例', filterProportion, onProportionChange, PROPORTION_OPTIONS)}
-          {typeExplicitlyBadge && renderSelect('形状', filterShape, onShapeChange, SHAPE_OPTIONS)}
+          {typeExplicitlyShape && renderSelect('形状', filterShape, onShapeChange, SHAPE_OPTIONS)}
           {rinaSelected && renderSelect('璃奈形态', filterRinaForm, onRinaFormChange, RINA_FORM_OPTIONS)}
           {renderSelect('角色数', filterCharCount, onCharCountChange, CHAR_COUNT_OPTIONS)}
         </div>

@@ -1,19 +1,19 @@
-// 徽章形状归类：列表筛选与图鉴收集进度共用同一套判定，保证两处口径一致。
+// 形状归类（徽章与杯垫共用）：列表筛选、图鉴收集进度都走这里，保证口径一致。
 // 推断优先级：商品手动写的 shape 字段 > 商品名/副标题里的形状关键词 > size 以 Φ 开头（圆形）> 默认圆形。
 
 export const SHAPE_OPTIONS = [
   { value: '全部', label: '全部' },
-  { value: 'round', label: '圆形徽章' },
-  { value: 'oval', label: '椭圆徽章' },
-  { value: 'heart', label: '心形徽章' },
-  { value: 'square', label: '方形徽章' },
-  { value: 'star', label: '星形徽章' },
-  { value: 'irregular', label: '异形徽章' },
+  { value: 'round', label: '圆形' },
+  { value: 'oval', label: '椭圆' },
+  { value: 'heart', label: '心形' },
+  { value: 'square', label: '方形' },
+  { value: 'star', label: '星形' },
+  { value: 'irregular', label: '异形' },
 ];
 
-// 是否显式选了徽章类种类（形状筛选只在此时生效）
-export const isBadgeType = (type) =>
-  !!type && type !== '全部' && (String(type).includes('徽章') || String(type).includes('吧唧'));
+// 形状分类适用的种类：徽章类（徽章/吧唧）与杯垫类
+export const isShapeFilterType = (type) =>
+  !!type && type !== '全部' && /徽章|吧唧|杯垫/.test(String(type));
 
 export const getItemShape = (item) => {
   if (item.shape) return item.shape;
@@ -26,5 +26,5 @@ export const getItemShape = (item) => {
   if (/矩形|长方形|長方形/.test(text)) return 'rect';
   if (/异形|異形/.test(text)) return 'irregular';
   if (item.size && String(item.size).trim().startsWith('Φ')) return 'round';
-  return 'round'; // 兜底：没关键词也没 size 时归为圆形（绝大多数徽章是圆的）
+  return 'round'; // 兜底：没关键词也没 size 时归为圆形（绝大多数徽章/杯垫是圆的）
 };

@@ -5,7 +5,7 @@ import { useVersionCheck } from './hooks/useVersionCheck';
 import { useFolders } from './hooks/useFolders';
 import { getCharactersBySeries, ALL_CHARACTERS, SERIES_LIST, isCharacterless, countRealCharacters, OTHER_SERIES_CHARACTERS } from './data/characters';
 import { splitTypes, TYPES } from './data/items';
-import { getItemShape, isBadgeType } from './utils/itemShape';
+import { getItemShape, isShapeFilterType } from './utils/itemShape';
 import Header from './components/Header';
 import StatsBar from './components/StatsBar';
 import FilterBar from './components/FilterBar';
@@ -197,12 +197,12 @@ function App() {
         }
       }
 
-      // 形状筛选：仅对徽章类商品生效。
-      // 当种类筛选未显式选徽章时（filterType === '全部' 或选了其他类型），
+      // 形状筛选：仅对徽章类（徽章/吧唧）与杯垫类商品生效。
+      // 当种类筛选未显式选这些类型时（filterType === '全部' 或选了其他类型），
       // 形状下拉被隐藏，此时形状筛选视为「全部」，不过滤。
       // 形状判定与应用到收集进度的口径统一在 utils/itemShape.js
-      const typeExplicitlyBadge = isBadgeType(filterType);
-      const matchShape = !typeExplicitlyBadge || filterShape === '全部'
+      const hasShapeType = isShapeFilterType(filterType);
+      const matchShape = !hasShapeType || filterShape === '全部'
         ? true
         : getItemShape(item) === filterShape;
 

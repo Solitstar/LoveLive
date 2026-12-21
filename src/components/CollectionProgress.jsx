@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { getCharactersBySeries, isCharacterless, countRealCharacters } from '../data/characters';
 import { TYPES, splitTypes } from '../data/items';
-import { SHAPE_OPTIONS, getItemShape, isBadgeType } from '../utils/itemShape';
+import { SHAPE_OPTIONS, getItemShape, isShapeFilterType } from '../utils/itemShape';
 
 const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) => {
   const [selectedChar, setSelectedChar] = useState('全部');
@@ -15,14 +15,14 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
 
   const CHAR_COUNT_OPTIONS = ['全部', '单人', '多人', '其他(不含角色)'];
 
-  // 形状筛选：与列表筛选一致，仅在种类显式选了徽章时才生效
-  const typeExplicitlyBadge = isBadgeType(selectedType);
-  const effectiveShape = typeExplicitlyBadge ? selectedShape : '全部';
+  // 形状筛选：与列表筛选一致，仅在种类显式选了徽章/杯垫时才生效
+  const typeExplicitlyShape = isShapeFilterType(selectedType);
+  const effectiveShape = typeExplicitlyShape ? selectedShape : '全部';
   const shapeMatch = (item) => effectiveShape === '全部' || getItemShape(item) === effectiveShape;
 
-  // 切走徽章时自动把形状重置为「全部」，避免残留条件
+  // 切走徽章/杯垫时自动把形状重置为「全部」，避免残留条件
   const handleTypeChange = (v) => {
-    if (!isBadgeType(v) && selectedShape !== '全部') setSelectedShape('全部');
+    if (!isShapeFilterType(v) && selectedShape !== '全部') setSelectedShape('全部');
     setSelectedType(v);
   };
 
@@ -74,7 +74,7 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
     setShowDropdown(false);
   };
 
-  // 按角色+种类（+徽章形状）统计
+  // 按角色+种类（+形状）统计
   const hasFilter = selectedChar !== '全部' || selectedType !== '全部' || selectedCharCount !== '全部';
   const charStats = useMemo(() => {
     if (!hasFilter) return null;
@@ -139,7 +139,7 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
       {/* 角色+种类筛选 */}
       <div className="border-t border-accent/10 pt-4">
         <label className="block text-xs text-text-secondary mb-2 font-medium">
-          按角色、种类、徽章形状和角色数查看收集进度
+          按角色、种类、形状和角色数查看收集进度
         </label>
         <div className="flex flex-col sm:flex-row gap-2 mb-4">
           {/* 角色搜索 */}
@@ -223,8 +223,8 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
             <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-accent text-sm">▾</span>
           </div>
 
-          {/* 徽章形状选择：与列表筛选一致，选了徽章种类才出现 */}
-          {typeExplicitlyBadge && (
+          {/* 形状选择：与列表筛选一致，选了徽章/杯垫种类才出现 */}
+          {typeExplicitlyShape && (
             <div className="relative w-full sm:w-36">
               <select
                 value={selectedShape}
