@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { getCharactersBySeries, isCharacterless, countRealCharacters } from '../data/characters';
 import { splitTypes } from '../data/items';
-import { SHAPE_OPTIONS, getItemShape } from '../utils/itemShape';
+import { SHAPE_OPTIONS, COASTER_SHAPE_OPTIONS, getItemShape } from '../utils/itemShape';
 import { TYPE_GROUPS, getGroup, isItemInGroup, isShapeScope, isShapeSubGroup } from '../utils/itemType';
 
 const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) => {
@@ -291,7 +291,7 @@ const CollectionProgress = ({ items, ownedItems, filterCharCount = '全部' }) =
                            hover:border-accent/40 hover:shadow-soft
                            focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
               >
-                {SHAPE_OPTIONS.map(opt => (
+                {COASTER_SHAPE_OPTIONS.map(opt => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
               </select>

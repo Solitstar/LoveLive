@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { SHAPE_OPTIONS } from '../utils/itemShape';
+import { SHAPE_OPTIONS, COASTER_SHAPE_OPTIONS } from '../utils/itemShape';
 import { TYPE_GROUPS, getGroup } from '../utils/itemType';
 import {
   SERIES_LIST,
@@ -366,7 +366,7 @@ const FilterBar = ({
             {showShapeRow && (
               <div className="mt-2 pt-2 border-t border-accent/10">
                 <div className="flex flex-wrap gap-1.5">
-                  {SHAPE_OPTIONS.map(o => (
+                  {COASTER_SHAPE_OPTIONS.map(o => (
                     <button
                       key={o.value}
                       type="button"

@@ -14,6 +14,11 @@ export const SHAPE_OPTIONS = [
 
 // 形状分类适用的种类（徽章/吧唧、杯垫）；2026-12 起改由 utils/itemType.js 的 isShapeScope 统一判断
 
+// 杯垫暂用简化形状：只保留圆形/心形/方形/异形
+export const COASTER_SHAPE_OPTIONS = SHAPE_OPTIONS.filter(opt =>
+  ['全部', 'round', 'heart', 'square', 'irregular'].includes(opt.value)
+);
+
 export const getItemShape = (item) => {
   if (item.shape) return item.shape;
   const text = String(item.name + ' ' + (item.subtitle || ''));
