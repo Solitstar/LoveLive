@@ -52065,6 +52065,23 @@ id: 4651,
     size: 'A5',
     image: 'https://imgbed.heliar.top/i/tZ0C91A_40G2il2S_6.png',
   },
+  {
+    id: 4750,
+    name: 'GIGO CAFE联动插画风卡片(童话)',
+    subtitle: 'GiGO コラボカフェ ラブライブ！スーパースター!! 挿絵風カード(童話モチーフ衣装)',
+    remark: '盲抽随机1张(全11款)',
+    productSeries: 'GIGO联动',
+    costume: '童話モチーフ衣装',
+    character: 'Liella!',
+    type: '卡片',
+    size: '约W100×H148mm',
+    price: '[盲抽]500円(含税)',
+    image: 'https://imgbed.heliar.top/i/04ZBwihfEMHlvo_u_GIGO-LIELLA-ILLUSTCARD-01.png',
+    images: [
+      { label: '普', url: 'https://imgbed.heliar.top/i/04ZBwihfEMHlvo_u_GIGO-LIELLA-ILLUSTCARD-01.png', name: 'GIGO CAFE联动插画风卡片(童话)(普)' },
+      { label: '闪', url: 'https://imgbed.heliar.top/i/hVTktGhGGVH6dpPW_GIGO-LIELLA-ILLUSTCARD-02.png', name: 'GIGO CAFE联动插画风卡片(童话)(闪)' },
+    ],
+  },
 ];
 
 export const TYPES = ["全部", "徽章", "玩偶", "磁铁","贴纸","杯垫","餐垫","立牌","卡片","相卡","色纸","挂件","文具", "海报","挂画","生活","服饰","其他",];
