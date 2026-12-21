@@ -7,13 +7,12 @@ export const SHAPE_OPTIONS = [
   { value: 'oval', label: '椭圆' },
   { value: 'heart', label: '心形' },
   { value: 'square', label: '方形' },
+  { value: 'rect', label: '矩形' },
   { value: 'star', label: '星形' },
   { value: 'irregular', label: '异形' },
 ];
 
-// 形状分类适用的种类：徽章类（徽章/吧唧）与杯垫类
-export const isShapeFilterType = (type) =>
-  !!type && type !== '全部' && /徽章|吧唧|杯垫/.test(String(type));
+// 形状分类适用的种类（徽章/吧唧、杯垫）；2026-12 起改由 utils/itemType.js 的 isShapeScope 统一判断
 
 export const getItemShape = (item) => {
   if (item.shape) return item.shape;

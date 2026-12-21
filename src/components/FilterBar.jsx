@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { TYPES } from '../data/items';
-import { SHAPE_OPTIONS, isShapeFilterType } from '../utils/itemShape';
+import { SHAPE_OPTIONS } from '../utils/itemShape';
+import { TYPE_GROUPS, getGroup } from '../utils/itemType';
 import {
   SERIES_LIST,
   SERIES_LABELS,
@@ -33,7 +33,7 @@ const CharacterAvatar = ({ name, sizeClass = 'w-6 h-6' }) => {
 };
 
 const selectClass = `
-  appearance-none px-4 py-2.5 pr-10 rounded-xl
+  appearance-none px-3 py-2 pr-8 rounded-lg
   bg-card-bg border border-accent/20
   text-text-primary text-sm font-medium
   cursor-pointer transition-all duration-300
@@ -74,7 +74,7 @@ const SeriesSelect = ({ value, onChange }) => {
 
   return (
     <div className={wrapperClass} ref={ref}>
-      <label className="block text-xs text-text-secondary mb-1.5 ml-1">系列</label>
+      <label className="block text-[11px] text-text-secondary mb-1 ml-1">系列</label>
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
@@ -138,7 +138,7 @@ const CharacterSelect = ({ value, options, onChange }) => {
 
   return (
     <div className={wrapperClass} ref={ref}>
-      <label className="block text-xs text-text-secondary mb-1.5 ml-1">角色</label>
+      <label className="block text-[11px] text-text-secondary mb-1 ml-1">角色</label>
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
@@ -182,6 +182,7 @@ const FilterBar = ({
   filterSeries,
   filterChar,
   filterType,
+  filterTypeGroup,
   filterCharCount,
   filterShape,
   filterRinaForm,
@@ -189,6 +190,7 @@ const FilterBar = ({
   onSeriesChange,
   onCharChange,
   onTypeChange,
+  onTypeGroupChange,
   onCharCountChange,
   onShapeChange,
   onRinaFormChange,
@@ -201,8 +203,17 @@ const FilterBar = ({
     { value: '多人', label: '多人' },
     { value: '其他(不含角色)', label: '其他(不含角色)' },
   ];
-  // 仅当种类筛选**显式**选了徽章/杯垫时才显示形状下拉（选「全部」或其他种类都不显示）
-  const typeExplicitlyShape = isShapeFilterType(filterType);
+  // 一级分类的二级菜单：点 chip 就地展开，选中后收起，主面板始终只占一行
+  const [openGroup, setOpenGroup] = useState('');
+  const panelRef = useRef(null);
+  useEffect(() => {
+    if (!openGroup) return;
+    const onDocMouseDown = (e) => {
+      if (panelRef.current && !panelRef.current.contains(e.target)) setOpenGroup('');
+    };
+    document.addEventListener('mousedown', onDocMouseDown);
+    return () => document.removeEventListener('mousedown', onDocMouseDown);
+  }, [openGroup]);
   // 仅当角色筛选选中「天王寺璃奈」时才显示形态下拉（板璃=璃奈板遮脸 / 露脸璃）
   const rinaSelected = filterChar === '天王寺璃奈';
   const RINA_FORM_OPTIONS = [
@@ -218,11 +229,43 @@ const FilterBar = ({
     { value: 'chibi', label: 'Q版' },
   ];
 
-  // 切走徽章/杯垫时自动把形状重置为「全部」，避免残留条件
-  const handleTypeChange = (v) => {
-    const nowExplicit = isShapeFilterType(v);
-    if (!nowExplicit && filterShape !== '全部') onShapeChange('全部');
-    onTypeChange(v);
+  // 切换一级分类：清空二级与形状，避免残留条件
+  const handleGroupChange = (key) => {
+    if (key !== filterTypeGroup) {
+      if (filterType !== '全部') onTypeChange('全部');
+      if (filterShape !== '全部') onShapeChange('全部');
+    }
+    onTypeGroupChange(key);
+  };
+  // 点一级 chip：无二级（或只有一个）直接生效；有二级则展开就地菜单
+  const handleChipClick = (key, hasSub) => {
+    if (!hasSub) {
+      handleGroupChange(key);
+      setOpenGroup('');
+      return;
+    }
+    if (key !== filterTypeGroup) handleGroupChange(key);
+    setOpenGroup(prev => (prev === key ? '' : key));
+  };
+  // 选二级：徽章的形状即二级，其余写入二级 type；离开杯垫时清空形状
+  const pickSub = (grp, value) => {
+    if (grp.shapeSub) {
+      onShapeChange(value);
+    } else {
+      if (value !== '杯垫' && filterShape !== '全部') onShapeChange('全部');
+      onTypeChange(value);
+    }
+    setOpenGroup('');
+  };
+  // chip 上的二级提示（如「摆件 · 立牌」）
+  const subLabelOf = (key, isActive) => {
+    if (!isActive) return '';
+    const grp = getGroup(key);
+    if (!grp) return '';
+    if (grp.shapeSub) {
+      return filterShape === '全部' ? '' : (SHAPE_OPTIONS.find(o => o.value === filterShape)?.label || '');
+    }
+    return filterType === '全部' ? '' : filterType;
   };
   // 切走天王寺璃奈时自动把形态重置为「全部」，避免残留条件
   const handleCharChange = (v) => {
@@ -239,7 +282,7 @@ const FilterBar = ({
 
   const renderSelect = (label, value, onChange, options, widthClass = "") => (
     <div className={wrapperClass}>
-      <label className="block text-xs text-text-secondary mb-1.5 ml-1">{label}</label>
+      <label className="block text-[11px] text-text-secondary mb-1 ml-1">{label}</label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -255,38 +298,113 @@ const FilterBar = ({
     </div>
   );
 
-  // 比例常驻（5 列），形状/形态下拉按需出现时再扩到 6 或 7 列
-  const extraCount = (typeExplicitlyShape ? 1 : 0) + (rinaSelected ? 1 : 0);
-  const gridColsClass = extraCount === 0
-    ? 'grid-cols-2 lg:grid-cols-5'
-    : extraCount === 1
-      ? 'grid-cols-2 lg:grid-cols-6'
-      : 'grid-cols-2 lg:grid-cols-7';
+  // 属性区列数：系列/角色/比例/角色数，璃奈形态按需出现时多一列
+  const attrColsClass = rinaSelected ? 'grid-cols-2 lg:grid-cols-5' : 'grid-cols-2 lg:grid-cols-4';
+  const groupChips = [{ key: '全部', label: '全部' }, ...TYPE_GROUPS];
 
   return (
-    <div className="bg-card-bg rounded-2xl shadow-card p-4 sm:p-6 mb-6">
-      <div className="flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch lg:items-center">
-        <div className={`grid gap-3 sm:gap-4 flex-1 ${gridColsClass}`}>
+    <div className="bg-card-bg rounded-2xl shadow-card p-3 mb-3" ref={panelRef}>
+      {/* 一级分类：点带二级的 chip 直接在下方展开二级菜单 */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        {groupChips.map(g => {
+          const grp = getGroup(g.key);
+          const hasSub = !!grp && (!!grp.shapeSub || grp.types.length > 1);
+          const active = g.key === filterTypeGroup;
+          const sub = subLabelOf(g.key, active);
+          return (
+            <button
+              key={g.key}
+              type="button"
+              onClick={() => handleChipClick(g.key, hasSub)}
+              className={`shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-300 ${
+                active
+                  ? 'bg-accent-soft text-white shadow-sm'
+                  : 'bg-accent/5 text-text-primary hover:bg-accent/10'
+              }`}
+            >
+              {g.label}{sub && ` · ${sub}`}
+              {hasSub && (
+                <svg
+                  className={`w-3 h-3 transition-transform duration-300 ${openGroup === g.key ? 'rotate-180' : ''}`}
+                  fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 二级菜单：就地展开，不占常驻高度 */}
+      {openGroup && (() => {
+        const grp = getGroup(openGroup);
+        if (!grp) return null;
+        const opts = grp.shapeSub
+          ? SHAPE_OPTIONS
+          : [{ value: '全部', label: '全部' }, ...grp.types.map(t => ({ value: t, label: t }))];
+        const current = grp.shapeSub ? filterShape : filterType;
+        const showShapeRow = !grp.shapeSub && openGroup === 'home' && filterType === '杯垫';
+        return (
+          <div className="mt-2 p-2 rounded-xl bg-bg-primary/60 border border-accent/10">
+            <div className="flex flex-wrap gap-1.5">
+              {opts.map(o => (
+                <button
+                  key={o.value}
+                  type="button"
+                  onClick={() => pickSub(grp, o.value)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    o.value === current
+                      ? 'bg-accent text-white'
+                      : 'bg-card-bg text-text-primary hover:bg-accent/10'
+                  }`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            {showShapeRow && (
+              <div className="mt-2 pt-2 border-t border-accent/10">
+                <div className="flex flex-wrap gap-1.5">
+                  {SHAPE_OPTIONS.map(o => (
+                    <button
+                      key={o.value}
+                      type="button"
+                      onClick={() => onShapeChange(o.value)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                        o.value === filterShape
+                          ? 'bg-accent text-white'
+                          : 'bg-card-bg text-text-primary hover:bg-accent/10'
+                      }`}
+                    >
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* 属性条件常驻：系列 / 角色 / 比例 / 角色数 */}
+      <div className="flex flex-col lg:flex-row gap-2 items-stretch lg:items-end mt-2 pt-2 border-t border-accent/10">
+        <div className={`grid gap-2 flex-1 ${attrColsClass}`}>
           <SeriesSelect value={filterSeries} onChange={onSeriesChange} />
           <CharacterSelect value={filterChar} options={availableCharacters} onChange={handleCharChange} />
-          {renderSelect('种类', filterType, handleTypeChange, TYPES)}
           {renderSelect('比例', filterProportion, onProportionChange, PROPORTION_OPTIONS)}
-          {typeExplicitlyShape && renderSelect('形状', filterShape, onShapeChange, SHAPE_OPTIONS)}
           {rinaSelected && renderSelect('璃奈形态', filterRinaForm, onRinaFormChange, RINA_FORM_OPTIONS)}
           {renderSelect('角色数', filterCharCount, onCharCountChange, CHAR_COUNT_OPTIONS)}
         </div>
-
         <button
           onClick={onReset}
-          className="px-6 py-2.5 rounded-xl bg-accent/10 text-accent font-medium text-sm
-                     hover:bg-accent-soft hover:text-white transition-all duration-300
-                     flex items-center justify-center gap-2 group
-                     self-end lg:self-auto"
+          className="flex items-center justify-center gap-1 px-3 py-2 rounded-lg text-xs sm:text-sm text-accent
+                     hover:bg-accent/10 transition-colors group self-end lg:self-auto"
         >
-          <svg className="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          重置筛选
+          重置
         </button>
       </div>
     </div>

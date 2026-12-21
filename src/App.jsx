@@ -5,7 +5,8 @@ import { useVersionCheck } from './hooks/useVersionCheck';
 import { useFolders } from './hooks/useFolders';
 import { getCharactersBySeries, ALL_CHARACTERS, SERIES_LIST, isCharacterless, countRealCharacters, OTHER_SERIES_CHARACTERS } from './data/characters';
 import { splitTypes, TYPES } from './data/items';
-import { getItemShape, isShapeFilterType } from './utils/itemShape';
+import { getItemShape } from './utils/itemShape';
+import { getGroup, getGroupKeyOfType, isItemInGroup, isShapeScope } from './utils/itemType';
 import Header from './components/Header';
 import StatsBar from './components/StatsBar';
 import FilterBar from './components/FilterBar';
@@ -70,6 +71,13 @@ function App() {
   const [filterSeries, setFilterSeries] = useState(() => getInitialFilter('series', '全部'));
   const [filterChar, setFilterChar] = useState(() => getInitialFilter('character', '全部'));
   const [filterType, setFilterType] = useState(() => getInitialFilter('type', '全部'));
+  // 一级分类（收藏大类）；URL 只有 type 时按二级反查一级，保证分享链接能高亮
+  const [filterTypeGroup, setFilterTypeGroup] = useState(() => {
+    const g = getInitialFilter('group', '');
+    if (g) return getGroup(g) ? g : '全部';
+    const t = getInitialFilter('type', '全部');
+    return t !== '全部' ? (getGroupKeyOfType(t) || '全部') : '全部';
+  });
   const [filterStatus, setFilterStatus] = useState(() => getInitialFilter('status', '全部'));
   const [filterCharCount, setFilterCharCount] = useState(() => getInitialFilter('charcount', '全部'));
   const [filterShape, setFilterShape] = useState(() => getInitialFilter('shape', '全部'));
@@ -156,6 +164,8 @@ function App() {
           ? isCharacterless(item.character)
           : item.character.includes(filterChar);
       const matchType = filterType === '全部' || splitTypes(item.type).includes(filterType);
+      // 一级分类：把大类展开成二级集合后取交集（type 多值商品会命中多个大类）
+      const matchTypeGroup = isItemInGroup(item.type, filterTypeGroup);
       const productSeriesText = Array.isArray(item.productSeries) ? item.productSeries.join(',') : (item.productSeries || '');
       const matchProductSeries = !filterProductSeries || productSeriesText.includes(filterProductSeries);
       // 状态筛选：普通商品看整件状态；多版本商品任一版本符合即保留
@@ -201,7 +211,9 @@ function App() {
       // 当种类筛选未显式选这些类型时（filterType === '全部' 或选了其他类型），
       // 形状下拉被隐藏，此时形状筛选视为「全部」，不过滤。
       // 形状判定与应用到收集进度的口径统一在 utils/itemShape.js
-      const hasShapeType = isShapeFilterType(filterType);
+      // 形状筛选：仅对徽章收藏（一级）与杯垫（二级）生效。
+      // 徽章收藏时形状就是它的二级分类；杯垫则是选中后额外出现的形状条件。
+      const hasShapeType = isShapeScope(filterTypeGroup, filterType);
       const matchShape = !hasShapeType || filterShape === '全部'
         ? true
         : getItemShape(item) === filterShape;
@@ -225,9 +237,9 @@ function App() {
       const matchCostume = !filterCostume || (Array.isArray(item.costume) ? item.costume : [item.costume])
         .some(c => normalize(c) === normalize(filterCostume));
 
-      return matchSeries && matchChar && matchType && matchProductSeries && matchStatus && matchCharCount && matchShape && matchRinaForm && matchProportion && matchCostume && matchSearch && matchFolder;
+      return matchSeries && matchChar && matchType && matchTypeGroup && matchProductSeries && matchStatus && matchCharCount && matchShape && matchRinaForm && matchProportion && matchCostume && matchSearch && matchFolder;
     });
-  }, [items, searchIndex, filterSeries, filterChar, filterType, filterProductSeries, filterStatus, filterCharCount, filterShape, filterRinaForm, filterProportion, filterCostume, searchKeyword, activeTab, activeFolder, getItemFolderId]);
+  }, [items, searchIndex, filterSeries, filterChar, filterType, filterTypeGroup, filterProductSeries, filterStatus, filterCharCount, filterShape, filterRinaForm, filterProportion, filterCostume, searchKeyword, activeTab, activeFolder, getItemFolderId]);
 
   // 收藏/心愿页：多版本商品按版本拆成多条显示，
   // 这样两个版本都标记时能各占一张卡片，数量/价格也各自独立
@@ -264,7 +276,7 @@ function App() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [filterSeries, filterChar, filterType, filterStatus, filterCharCount, filterShape, filterRinaForm, filterProportion, searchKeyword, activeTab, activeFolder]);
+  }, [filterSeries, filterChar, filterType, filterTypeGroup, filterStatus, filterCharCount, filterShape, filterRinaForm, filterProportion, searchKeyword, activeTab, activeFolder]);
   const visibleItems = useMemo(() => displayItems.slice(0, visibleCount), [displayItems, visibleCount]);
   const hasMore = visibleCount < displayItems.length;
   const handleLoadMore = useCallback(() => {
@@ -276,6 +288,8 @@ function App() {
     if (filterSeries !== '全部') params.set('series', filterSeries);
     if (filterChar !== '全部') params.set('character', filterChar);
     if (filterType !== '全部') params.set('type', filterType);
+    // 一级只在没有更具体的二级时写入，链接更短且可由 type 反推
+    if (filterTypeGroup !== '全部' && filterType === '全部') params.set('group', filterTypeGroup);
     if (filterCharCount !== '全部') params.set('charcount', filterCharCount);
     if (filterShape !== '全部') params.set('shape', filterShape);
     if (filterRinaForm !== '全部') params.set('rinaform', filterRinaForm);
@@ -286,12 +300,13 @@ function App() {
     const query = params.toString();
     const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
     window.history.replaceState({}, '', newUrl);
-  }, [filterSeries, filterChar, filterType, filterCharCount, filterShape, filterRinaForm, filterProportion, filterProductSeries, filterCostume, searchKeyword]);
+  }, [filterSeries, filterChar, filterType, filterTypeGroup, filterCharCount, filterShape, filterRinaForm, filterProportion, filterProductSeries, filterCostume, searchKeyword]);
 
   const handleReset = () => {
     setFilterSeries('全部');
     setFilterChar('全部');
     setFilterType('全部');
+    setFilterTypeGroup('全部');
     setFilterCharCount('全部');
     setFilterShape('全部');
     setFilterRinaForm('全部');
@@ -310,6 +325,7 @@ function App() {
       setFilterSeries('全部');
       setFilterChar('全部');
       setFilterType('全部');
+      setFilterTypeGroup('全部');
       setFilterCharCount('全部');
       setFilterProductSeries('');
       setFilterCostume('');
@@ -319,6 +335,7 @@ function App() {
       setFilterSeries('全部');
       setFilterChar('全部');
       setFilterType('全部');
+      setFilterTypeGroup('全部');
       setFilterCharCount('全部');
       setFilterProductSeries('');
       setFilterCostume('');
@@ -653,6 +670,7 @@ function App() {
                 filterSeries={filterSeries}
                 filterChar={filterChar}
                 filterType={filterType}
+                filterTypeGroup={filterTypeGroup}
                 filterCharCount={filterCharCount}
                 filterShape={filterShape}
                 filterRinaForm={filterRinaForm}
@@ -660,6 +678,7 @@ function App() {
                 onSeriesChange={setFilterSeries}
                 onCharChange={setFilterChar}
                 onTypeChange={setFilterType}
+                onTypeGroupChange={setFilterTypeGroup}
                 onCharCountChange={setFilterCharCount}
                 onShapeChange={setFilterShape}
                 onRinaFormChange={setFilterRinaForm}
