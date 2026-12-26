@@ -253,23 +253,24 @@ const FilterBar = ({
     if (key !== filterTypeGroup) handleGroupChange(key);
     setOpenGroup(prev => (prev === key ? '' : key));
   };
-  // 选二级：徽章的形状即二级，其余写入二级 type；离开杯垫时清空形状
-  const pickSub = (grp, value) => {
-    if (grp.shapeSub) {
+  // 选二级：徽章类先选二级分类（金属徽章/亚克力徽章等），再选形状
+  const pickSub = (grp, value, isShape = false) => {
+    if (isShape) {
       onShapeChange(value);
     } else {
-      if (value !== '杯垫' && filterShape !== '全部') onShapeChange('全部');
+      if (value !== '杯垫' && !grp.shapeSub && filterShape !== '全部') onShapeChange('全部');
       onTypeChange(value);
     }
     setOpenGroup('');
   };
-  // chip 上的二级提示（如「摆件 · 立牌」）
+  // chip 上的二级提示（如「摆件 · 立牌」「徽章 · 金属徽章 · 方形」）
   const subLabelOf = (key, isActive) => {
     if (!isActive) return '';
     const grp = getGroup(key);
     if (!grp) return '';
     if (grp.shapeSub) {
-      return filterShape === '全部' ? '' : (SHAPE_OPTIONS.find(o => o.value === filterShape)?.label || '');
+      const shapeLabel = filterShape === '全部' ? '' : (SHAPE_OPTIONS.find(o => o.value === filterShape)?.label || '');
+      return [filterType === '全部' ? '' : filterType, shapeLabel].filter(Boolean).join(' · ');
     }
     return filterType === '全部' ? '' : filterType;
   };
@@ -346,11 +347,13 @@ const FilterBar = ({
       {openGroup && (() => {
         const grp = getGroup(openGroup);
         if (!grp) return null;
-        const opts = grp.shapeSub
-          ? SHAPE_OPTIONS
-          : [{ value: '全部', label: '全部' }, ...grp.types.map(t => ({ value: t, label: t }))];
-        const current = grp.shapeSub ? filterShape : filterType;
-        const showShapeRow = !grp.shapeSub && openGroup === 'home' && filterType === '杯垫';
+        // 徽章类：第一行选二级分类（含金属徽章/亚克力徽章），第二行选形状
+        const typeOpts = [{ value: '全部', label: '全部' }, ...grp.types.map(t => ({ value: t, label: t }))];
+        const opts = typeOpts;
+        const current = filterType;
+        const showShapeRow = grp.shapeSub || (!grp.shapeSub && openGroup === 'home' && filterType === '杯垫');
+        const shapeOpts = grp.shapeSub ? SHAPE_OPTIONS : COASTER_SHAPE_OPTIONS;
+        const shapeCurrent = filterShape;
         return (
           <div className="mt-2 p-2 rounded-xl bg-bg-primary/60 border border-accent/10">
             <div className="flex flex-wrap gap-1.5">
@@ -372,13 +375,13 @@ const FilterBar = ({
             {showShapeRow && (
               <div className="mt-2 pt-2 border-t border-accent/10">
                 <div className="flex flex-wrap gap-1.5">
-                  {COASTER_SHAPE_OPTIONS.map(o => (
+                  {shapeOpts.map(o => (
                     <button
                       key={o.value}
                       type="button"
-                      onClick={() => onShapeChange(o.value)}
+                      onClick={() => pickSub(grp, o.value, true)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
-                        o.value === filterShape
+                        o.value === shapeCurrent
                           ? 'bg-accent text-white'
                           : 'bg-card-bg text-text-primary hover:bg-accent/10'
                       }`}

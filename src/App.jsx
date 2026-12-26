@@ -17,8 +17,17 @@ import CollectionProgress from './components/CollectionProgress';
 import FolderBar from './components/FolderBar';
 import SyncModal from './components/SyncModal';
 
-// 标准化：去掉括号、书名号、空格等符号，用于模糊匹配
-const normalize = (s) => String(s || '').replace(/[\(\)（）\（\）\[\]【】〈〉《》\s\-·\.]+/g, '').toLowerCase();
+// 日文汉字/繁体异体字 → 简体，避免「地元愛」搜不到「地元爱」
+const CHAR_FOLD = {
+  愛: '爱', 澤: '泽', 島: '岛', 園: '园', 邊: '边', 黒: '黑', 塚: '冢',
+  瀬: '濑', 龍: '龙', 繪: '绘', 藝: '艺', 點: '点', 學: '学', 樂: '乐',
+  實: '实', 寫: '写', 優: '优', 綺: '绮', 爾: '尔', 鋪: '铺',
+};
+// 标准化：去掉括号、书名号、空格等符号，并折叠异体字，用于模糊匹配
+const normalize = (s) => String(s || '')
+  .replace(/[\(\)（）\（\）\[\]【】〈〉《》\s\-·\.]+/g, '')
+  .replace(/[愛澤島園邊黒塚瀬龍繪藝點學樂實寫優綺爾鋪]/g, (c) => CHAR_FOLD[c] || c)
+  .toLowerCase();
 
 // 角色名表（按长度降序，优先匹配长名字避免子串误判）
 const NORMALIZED_CHARS = ALL_CHARACTERS.map(normalize).filter(Boolean).sort((a, b) => b.length - a.length);
@@ -41,17 +50,39 @@ const extractSearchParts = (kw) => {
   for (const tn of NORMALIZED_TYPES) {
     if (rest.includes(tn)) {
       types.push(tn);
-      rest = rest.replace(tn, '');
+      // 用空格替换而不是直接删掉，避免「玩偶收纳包」被拆成「玩偶包」这种粘连词
+      rest = rest.replace(tn, ' ');
     }
   }
-  return { chars, types, rest };
+  return { chars, types, rest: rest.trim() };
 };
 
-// 剩余关键词按「英文/数字段」与「中文段」拆词后逐词做包含匹配（AND），
-// 避免「gigo毛绒」这类中英混输必须整段连续出现才命中
-const matchRestKeyword = (text, rest) => {
+// 宽松匹配：关键词的字允许被字段中的其他字隔开，
+// 例如「仆光特典亚克力板」可以命中「仆光手办特典亚克力板」
+// 命中跨度限制在关键词长度的 2 倍内，避免中文长词匹配过于松散
+const isFuzzyInField = (kw, field) => {
+  if (!field) return false;
+  let pos = 0;
+  let first = -1;
+  for (const ch of kw) {
+    const found = field.indexOf(ch, pos);
+    if (found === -1) return false;
+    if (first === -1) first = found;
+    pos = found + 1;
+  }
+  return pos - first <= kw.length * 2;
+};
+
+// 剩余关键词按「英文/数字段」与「中文段」拆词后逐词匹配（AND），
+// 严格模式要求连续包含；宽松模式下 3 字以上的中文词允许字间插字
+const matchRestKeyword = (idx, rest, fuzzy) => {
   const tokens = rest.match(/[a-z0-9]+|[\u4e00-\u9fff]+/g);
-  return !tokens || tokens.every((t) => text.includes(t));
+  if (!tokens) return true;
+  return tokens.every((t) =>
+    fuzzy && t.length >= 3 && /[\u4e00-\u9fff]/.test(t)
+      ? idx.fields.some((f) => isFuzzyInField(t, f))
+      : idx.text.includes(t)
+  );
 };
 
 function App() {
@@ -134,15 +165,18 @@ function App() {
   const searchIndex = useMemo(() => {
     const map = new Map();
     for (const it of items) {
+      const fields = [
+        it.name, it.type, it.subtitle, it.craft, it.material, it.artist,
+        ...(Array.isArray(it.costume) ? it.costume : [it.costume]),
+        it.characterRomaji, it.characterAlias, it.characterPinyin,
+        it.series, ...(Array.isArray(it.productSeries) ? it.productSeries : (it.productSeries ? [it.productSeries] : [])),
+      ];
       map.set(it.id, {
         char: normalize(it.character),
         type: normalize(it.type),
-        text: normalize([
-          it.name, it.type, it.subtitle, it.craft, it.material, it.artist,
-          ...(Array.isArray(it.costume) ? it.costume : [it.costume]),
-          it.characterRomaji, it.characterAlias, it.characterPinyin,
-          it.series, ...(Array.isArray(it.productSeries) ? it.productSeries : (it.productSeries ? [it.productSeries] : [])),
-        ].join(' ')),
+        text: normalize(fields.join(' ')),
+        // 宽松匹配按单字段比较，避免跨字段拼出的松散命中
+        fields: fields.map(normalize).filter(Boolean),
       });
     }
     return map;
@@ -152,7 +186,7 @@ function App() {
     // 解析搜索词（仅当关键词变化时执行一次，提取角色名与种类名）
     const parsedKw = searchKeyword ? extractSearchParts(searchKeyword) : null;
 
-    return items.filter(item => {
+    const pick = (fuzzy) => items.filter(item => {
       // 系列筛选：选「全部」不过滤；否则按商品归属的 series 字段匹配
       const matchSeries = filterSeries === '全部'
         ? true
@@ -166,8 +200,12 @@ function App() {
       const matchType = filterType === '全部' || splitTypes(item.type).includes(filterType);
       // 一级分类：把大类展开成二级集合后取交集（type 多值商品会命中多个大类）
       const matchTypeGroup = isItemInGroup(item.type, filterTypeGroup);
-      const productSeriesText = Array.isArray(item.productSeries) ? item.productSeries.join(',') : (item.productSeries || '');
-      const matchProductSeries = !filterProductSeries || productSeriesText.includes(filterProductSeries);
+      // 系列筛选：按 productSeries 的单个值精确匹配，避免「15周年Fes」误命中「15周年Fes东京巨蛋加演」
+      const productSeriesList = Array.isArray(item.productSeries)
+        ? item.productSeries
+        : String(item.productSeries || '').split(/[,，、]/);
+      const matchProductSeries = !filterProductSeries
+        || productSeriesList.some(s => String(s).trim() === filterProductSeries);
       // 状态筛选：普通商品看整件状态；多版本商品任一版本符合即保留
       // （这样一版已拥有、另一版心愿时，两个清单都能看到它）
       const matchStatus = filterStatus === '全部'
@@ -190,9 +228,11 @@ function App() {
         const { chars, types, rest } = parsedKw;
         const idx = searchIndex.get(item.id);
         if (!chars.every(cn => idx.char.includes(cn))) return false;
-        if (!types.every(tn => idx.type.includes(tn))) return false;
+        // 种类词不强制等于商品的 type：搜索词里出现的种类词可能只是商品名的一部分
+        // （如「玩偶收纳包」命中名含「收纳」但 type 为「挂件/包袋」的商品）
+        if (!types.every(tn => idx.type.includes(tn) || idx.text.includes(tn))) return false;
         if (!rest) return true;
-        return matchRestKeyword(idx.text, rest);
+        return matchRestKeyword(idx, rest, fuzzy);
       })();
 
       // 文件夹过滤
@@ -239,6 +279,12 @@ function App() {
 
       return matchSeries && matchChar && matchType && matchTypeGroup && matchProductSeries && matchStatus && matchCharCount && matchShape && matchRinaForm && matchProportion && matchCostume && matchSearch && matchFolder;
     });
+
+    const strict = pick(false);
+    if (strict.length || !searchKeyword.trim()) return strict;
+    // 严格匹配无结果时退化为宽松匹配（关键词中间允许插字）
+    const fuzzy = pick(true);
+    return fuzzy.length ? fuzzy : strict;
   }, [items, searchIndex, filterSeries, filterChar, filterType, filterTypeGroup, filterProductSeries, filterStatus, filterCharCount, filterShape, filterRinaForm, filterProportion, filterCostume, searchKeyword, activeTab, activeFolder, getItemFolderId]);
 
   // 收藏/心愿页：多版本商品按版本拆成多条显示，

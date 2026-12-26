@@ -28,6 +28,9 @@ export const getItemShape = (item) => {
   if (/方形|方型/.test(text)) return 'square';
   if (/矩形|长方形|長方形/.test(text)) return 'rect';
   if (/异形|異形/.test(text)) return 'irregular';
+  // size 以 Φ 开头表示直径，即使是金属徽章也按圆形
   if (item.size && String(item.size).trim().startsWith('Φ')) return 'round';
+  // 金属徽章（别针类）默认按异形统计，商品名写了形状关键词或 size 标了 Φ 时以上述判断为准
+  if (String(item.type || '').split(/[\/、,，]/).map(s => s.trim()).includes('金属徽章')) return 'irregular';
   return 'round'; // 兜底：没关键词也没 size 时归为圆形（绝大多数徽章/杯垫是圆的）
 };

@@ -3,16 +3,16 @@
 // 筛选栏与收集进度共用同一份规则，避免两处口径不一致。
 
 export const TYPE_GROUPS = [
-  { key: 'badge', label: '徽章', types: ['徽章'], shapeSub: true },
+  { key: 'badge', label: '徽章', types: ['徽章', '袖章', '金属徽章', '亚克力徽章'], shapeSub: true },
   { key: 'stand', label: '摆件', types: ['立牌', '画板', '画框', '亚克力砖', '麻将', '手办'] },
   { key: 'charm', label: '挂件', types: ['挂件'] },
-  { key: 'card', label: '纸片', types: ['卡片', '透卡', '贴纸', '相卡', '色纸', '拍立得', '明信片'] },
-  { key: 'home', label: '生活', types: ['杯垫', '磁铁', '餐垫', '桌垫', '抱枕', '毛巾', '夹子'] },
+  { key: 'card', label: '纸片', types: ['卡片', '透卡', '贴纸', '相卡', '色纸', '拍立得', '明信片', '票根'] },
+  { key: 'home', label: '生活', types: ['杯垫', '磁铁', '餐垫', '桌垫', '抱枕', '毛巾', '手帕', '夹子', '扇子'] },
   { key: 'plush', label: '玩偶', types: ['毛绒玩偶', '趴趴', '团子', '玩偶配件'] },
-  { key: 'stationery', label: '文具', types: ['收纳壳', '文件夹', '便签本', '收纳册', '书签', '笔记本', '笔'] },
+  { key: 'stationery', label: '文具', types: ['收纳', '文件夹', '便签本', '书签', '笔记本', '笔'] },
   { key: 'clothing', label: '服饰', types: ['上衣', '外套', '帽子', '包袋', '配饰'] },
   { key: 'decor', label: '挂画海报', types: ['挂画', '海报', '挂布'] },
-  { key: 'other', label: '其他', types: ['其他'] },
+  { key: 'other', label: '其他', types: ['其他', '书籍', '应援棒'] },
 ];
 
 // 历史 type 值 → 当前值（兼容旧分享链接与漏标数据）
@@ -20,6 +20,8 @@ export const LEGACY_TYPE_MAP = {
   亚克力卡: '卡片',
   亚克力板: '画板',
   玩偶: '毛绒玩偶',
+  收纳壳: '收纳',
+  收纳册: '收纳',
 };
 
 export const normalizeType = (type) => LEGACY_TYPE_MAP[type] || type;
