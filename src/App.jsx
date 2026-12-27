@@ -7,6 +7,7 @@ import { getCharactersBySeries, ALL_CHARACTERS, SERIES_LIST, isCharacterless, co
 import { splitTypes, TYPES } from './data/items';
 import { getItemShape } from './utils/itemShape';
 import { getGroup, getGroupKeyOfType, isItemInGroup, isShapeScope } from './utils/itemType';
+import { getCostumeList } from './utils/itemCostume';
 import Header from './components/Header';
 import StatsBar from './components/StatsBar';
 import FilterBar from './components/FilterBar';
@@ -58,8 +59,8 @@ const extractSearchParts = (kw) => {
 };
 
 // 宽松匹配：关键词的字允许被字段中的其他字隔开，
-// 例如「仆光特典亚克力板」可以命中「仆光手办特典亚克力板」
-// 命中跨度限制在关键词长度的 2 倍内，避免中文长词匹配过于松散
+// 例如「仆光特典亚克力板」可以命中「仆光手办特典亚克力板」、「AS大挂」命中「AS大号亚克力挂件」
+// 命中跨度限制在关键词长度 2 倍（至少放宽 5 个字）内，避免中文长词匹配过于松散
 const isFuzzyInField = (kw, field) => {
   if (!field) return false;
   let pos = 0;
@@ -70,16 +71,16 @@ const isFuzzyInField = (kw, field) => {
     if (first === -1) first = found;
     pos = found + 1;
   }
-  return pos - first <= kw.length * 2;
+  return pos - first <= Math.max(kw.length * 2, kw.length + 5);
 };
 
 // 剩余关键词按「英文/数字段」与「中文段」拆词后逐词匹配（AND），
-// 严格模式要求连续包含；宽松模式下 3 字以上的中文词允许字间插字
+// 严格模式要求连续包含；宽松模式下 2 字以上的中文词允许字间插字
 const matchRestKeyword = (idx, rest, fuzzy) => {
   const tokens = rest.match(/[a-z0-9]+|[\u4e00-\u9fff]+/g);
   if (!tokens) return true;
   return tokens.every((t) =>
-    fuzzy && t.length >= 3 && /[\u4e00-\u9fff]/.test(t)
+    fuzzy && t.length >= 2 && /[\u4e00-\u9fff]/.test(t)
       ? idx.fields.some((f) => isFuzzyInField(t, f))
       : idx.text.includes(t)
   );
@@ -167,7 +168,7 @@ function App() {
     for (const it of items) {
       const fields = [
         it.name, it.type, it.subtitle, it.craft, it.material, it.artist,
-        ...(Array.isArray(it.costume) ? it.costume : [it.costume]),
+        ...getCostumeList(it.costume),
         it.characterRomaji, it.characterAlias, it.characterPinyin,
         it.series, ...(Array.isArray(it.productSeries) ? it.productSeries : (it.productSeries ? [it.productSeries] : [])),
       ];
@@ -273,8 +274,8 @@ function App() {
         ? true
         : (isChibi ? 'chibi' : 'normal') === filterProportion;
 
-      // 衣装筛选：详情页点击「衣装」跳转过来，按衣装名匹配（支持一件商品对应多套衣装）
-      const matchCostume = !filterCostume || (Array.isArray(item.costume) ? item.costume : [item.costume])
+      // 衣装筛选：详情页点击「衣装」跳转过来，按衣装名匹配（「，」分隔的多套衣装各算一套）
+      const matchCostume = !filterCostume || getCostumeList(item.costume)
         .some(c => normalize(c) === normalize(filterCostume));
 
       return matchSeries && matchChar && matchType && matchTypeGroup && matchProductSeries && matchStatus && matchCharCount && matchShape && matchRinaForm && matchProportion && matchCostume && matchSearch && matchFolder;

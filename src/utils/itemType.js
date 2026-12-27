@@ -12,7 +12,7 @@ export const TYPE_GROUPS = [
   { key: 'stationery', label: '文具', types: ['收纳', '文件夹', '便签本', '书签', '笔记本', '笔'] },
   { key: 'clothing', label: '服饰', types: ['上衣', '外套', '帽子', '包袋', '配饰'] },
   { key: 'decor', label: '挂画海报', types: ['挂画', '海报', '挂布'] },
-  { key: 'other', label: '其他', types: ['其他', '书籍', '应援棒'] },
+  { key: 'other', label: '其他', types: ['其他', '书籍', '应援棒', '应援棒配件'] },
 ];
 
 // 历史 type 值 → 当前值（兼容旧分享链接与漏标数据）

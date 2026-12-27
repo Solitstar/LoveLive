@@ -25,7 +25,8 @@ export default defineConfig(({ command }) => ({
   server: {
     watch: {
       // 本地角色头像目录由用户手动放置图片，忽略监听避免 Windows 下写入时 EBUSY
-      ignored: ['**/src/assets/characters/**'],
+      // crops/ 是裁图临时目录，脚本写入时文件可能被占用，同样不监听
+      ignored: ['**/src/assets/characters/**', '**/crops/**'],
     },
   },
   define: {

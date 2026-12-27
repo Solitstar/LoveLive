@@ -3,6 +3,7 @@ import { splitTypes } from '../data/items';
 import { formatCharacterDisplay } from '../data/characters';
 import { LOCAL_IMAGES } from '../data/localImages';
 import { withImgurSize, DETAIL_IMG_SIZE, THUMB_IMG_SIZE } from '../utils/imageUrl';
+import { getCostumeList } from '../utils/itemCostume';
 
 const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePriceRecord, onUpdatePriceRecord, onIncreaseWishQty, onDecreaseWishQty, onSetWishPriceMin, onSetWishPriceMax, folders, itemFolderId, onMoveToFolder, onCreateFolder, onSeriesClick, onCostumeClick }) => {
   const [showFolderPicker, setShowFolderPicker] = useState(false);
@@ -145,10 +146,8 @@ const ItemModal = ({ item, onClose, onToggleStatus, onAddPriceRecord, onRemovePr
   const wishTotalMin = wishMin * wishQty;
   const wishTotalMax = wishMax * wishQty;
   const hasRange = wishMax > 0;
-  // 衣装支持单个字符串或数组（一件商品可对应多套衣装）
-  const costumeList = Array.isArray(item.costume)
-    ? item.costume.filter(Boolean)
-    : (item.costume ? [item.costume] : []);
+  // 衣装支持单个字符串、「，」分隔的多套衣装或数组（一件商品可对应多套衣装）
+  const costumeList = getCostumeList(item.costume);
 
   return (
     <div
